@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบออนไลน์ วิชาภาษาไทย ป.2 — 10 ชุด 200 ข้อ (เน้นจำอักษรนำ & ตัวการันต์)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Prompt', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 45%, #fefce8 78%, #ecfdf5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, button, .font-heading { font-family: 'Prompt', sans-serif; }
+        @keyframes popIn { 0% { transform: scale(0.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-pop { animation: popIn 0.25s ease-out forwards; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        /* 3D Flashcard */
+        .perspective { perspective: 1000px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.55s; transform-style: preserve-3d; }
+        .flip-inner.flipped { transform: rotateY(180deg); }
+        .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .flip-back { transform: rotateY(180deg); }
+        #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-pink-200">
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- 1. หน้าแรก (HOME)                                         -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="space-y-6 animate-pop">
+            <header class="bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-pink-200 text-center">
+                <div class="inline-flex items-center gap-2 bg-pink-100 text-pink-800 px-4 py-1.5 rounded-full text-sm font-heading font-medium mb-3">
+                    <span>🇹🇭</span> ภาษาไทย ป.2 (พว. หน้า 86–100) • ครบ 10 ชุด 200 ข้อ
+                </div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-sky-700 leading-snug mb-2">
+                    แบบทดสอบออนไลน์ วิชาภาษาไทย ป.2
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 font-heading font-medium">
+                    อ่านจับใจความ (มีเนื้อเรื่องทุกชุด) • เน้นจำแม่นอักษรนำ & ตัวการันต์
+                </p>
+
+                <!-- สถิติรวม -->
+                <div class="mt-5 max-w-xl mx-auto bg-sky-50/90 border-2 border-sky-100 rounded-2xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-heading font-medium text-slate-700 mb-2">
+                        <span>🏆 ทำแล้ว <strong id="home-done-sets" class="text-emerald-600">0</strong> / 10 ชุด</span>
+                        <span class="text-sky-700 font-bold text-base">
+                            คะแนนสะสม <span id="home-total-score">0</span> / 200 (<span id="home-total-stars">0</span> / 30 ⭐)
+                        </span>
+                    </div>
+                    <div class="w-full bg-white rounded-full h-3.5 overflow-hidden p-0.5 border border-sky-200">
+                        <div id="home-progress-bar" class="bg-gradient-to-r from-pink-400 via-sky-400 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเครื่องมือช่วยจำ 3 ปุ่ม -->
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="openStudyModal()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-semibold px-4 py-3 rounded-2xl shadow-md transition active:scale-95">
+                        <span>📖</span> ชีทสรุปสูตรจำ (4 แท็บ)
+                    </button>
+                    <button onclick="openFlashcardModal()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-semibold px-4 py-3 rounded-2xl shadow-md transition active:scale-95">
+                        <span>🃏</span> แฟลชการ์ด (40 คำ)
+                    </button>
+                    <button onclick="startMistakeBank()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold px-4 py-3 rounded-2xl shadow-md transition active:scale-95">
+                        <span>🎯</span> สมุดคำที่เคยผิด
+                        <span id="home-mistake-badge" class="bg-white text-rose-600 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- แผงตั้งค่าโหมดและสวิตช์ -->
+            <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-emerald-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2.5">🎮 เลือกโหมดการทำข้อสอบ</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="btn-mode-practice" onclick="setMode('practice')" class="p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5">
+                                <span class="font-bold text-base">🌱 โหมดฝึกทำ</span>
+                                <span class="text-xs opacity-80">เฉลย + ทริคจำทันทีทีละข้อ</span>
+                            </button>
+                            <button id="btn-mode-exam" onclick="setMode('exam')" class="p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5">
+                                <span class="font-bold text-base">📝 จำลองสอบจริง</span>
+                                <span class="text-xs opacity-80">ตารางนำทาง 1–20 ส่งท้ายชุด</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 md:border-l-2 md:border-slate-100 md:pl-5">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">⚙️ ตั้งค่าเสริม</h2>
+                        <label class="flex items-center justify-between cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl">
+                            <span class="font-heading text-sm font-medium text-slate-700">🔀 สลับลำดับตัวเลือก ก–ง</span>
+                            <input type="checkbox" id="toggle-shuffle" onchange="toggleSetting('shuffle')" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl">
+                            <span class="font-heading text-sm font-medium text-slate-700">🔊 เสียงเอฟเฟกต์</span>
+                            <input type="checkbox" id="toggle-sound" onchange="toggleSetting('sound')" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer" checked>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ดเลือกชุดข้อสอบทั้ง 10 ชุด -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+                    <h2 class="text-xl font-bold text-slate-700">🌟 เลือกชุดข้อสอบ (ครบ 10 ชุด ชุดละ 20 ข้อ)</h2>
+                    <button onclick="openResetModal()" class="text-sm text-rose-500 hover:bg-rose-50 px-3 py-1.5 rounded-xl font-medium transition">🗑️ รีเซ็ตสถิติ</button>
+                </div>
+                <div id="sets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. หน้าทำข้อสอบ (QUIZ VIEW)                               -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden space-y-5 animate-pop">
+            <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-sky-100">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <button onclick="showHome()" class="bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 px-3.5 py-2 rounded-xl text-sm font-semibold transition">🏠 หน้าหลัก</button>
+                    <div class="text-center flex-1 min-w-[160px]">
+                        <div id="quiz-title" class="font-heading font-bold text-sky-700 text-sm sm:text-base truncate">ชุดที่ 1</div>
+                        <div id="quiz-mode-label" class="text-xs text-slate-500">โหมดฝึกทำ</div>
+                    </div>
+                    <div id="quiz-score-pill" class="bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-xl text-sm font-heading font-bold">
+                        คะแนน: <span id="quiz-live-score">0</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-counter" class="text-sm font-heading font-bold text-sky-600 whitespace-nowrap">ข้อที่ 1 / 20</span>
+                    <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden p-0.5">
+                        <div id="quiz-progress" class="bg-gradient-to-r from-pink-400 via-sky-400 to-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width:5%"></div>
+                    </div>
+                </div>
+                <!-- ตารางนำทาง 1-20 (โหมดจำลองสอบจริง) -->
+                <div id="exam-nav-panel" class="hidden mt-4 pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap justify-between gap-2 mb-2 text-xs text-slate-500 font-heading">
+                        <span>📌 กดหมายเลขเพื่อข้ามไป-กลับได้ (ตอบแล้ว <strong id="exam-ans-count" class="text-sky-600">0</strong> / <span id="exam-tot-count">20</span> ข้อ)</span>
+                        <span>🟢 ตอบแล้ว &nbsp; ⚪ ยังไม่ตอบ</span>
+                    </div>
+                    <div id="exam-nav-grid" class="grid grid-cols-10 gap-1.5 sm:gap-2"></div>
+                </div>
+            </div>
+
+            <!-- การ์ดเนื้อเรื่อง + โจทย์ + ตัวเลือก -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-pink-100">
+                <!-- กล่องเนื้อเรื่องสำหรับอ่าน (แสดงอัตโนมัติในข้อที่มี passageKey) -->
+                <div id="passage-box" class="hidden mb-6 bg-amber-50/90 border-l-4 border-orange-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <div class="text-xs font-heading font-bold text-orange-600 uppercase">📖 อ่านเนื้อเรื่องต่อไปนี้แล้วตอบคำถาม</div>
+                            <h3 id="passage-title" class="font-heading font-bold text-amber-900 text-base sm:text-lg mt-0.5"></h3>
+                        </div>
+                        <button id="btn-speak-passage" onclick="speakPassage()" class="inline-flex items-center gap-1.5 bg-orange-400 hover:bg-orange-500 text-white px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold shadow-sm transition active:scale-95">
+                            <span>🔊</span> <span id="btn-speak-passage-text">ฟังเสียงอ่านเนื้อเรื่อง</span>
+                        </button>
+                    </div>
+                    <div id="passage-body" class="text-slate-800 text-base sm:text-lg leading-relaxed whitespace-pre-line font-medium bg-white/80 p-3.5 rounded-xl border border-amber-200/70"></div>
+                </div>
+
+                <!-- แถบเลขข้อ + หมวด + ปุ่มฟังเสียงโจทย์ -->
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="q-num-badge" class="bg-sky-100 text-sky-700 font-heading font-bold px-3 py-1 rounded-xl text-sm">ข้อที่ 1</span>
+                        <span id="q-cat-badge" class="font-heading font-medium px-3 py-1 rounded-xl text-xs sm:text-sm">หมวดหมู่</span>
+                    </div>
+                    <button id="btn-speak-q" onclick="speakQuestion()" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition active:scale-95">
+                        <span>🔊</span> <span id="btn-speak-q-text">ฟังเสียงอ่านโจทย์</span>
+                    </button>
+                </div>
+
+                <h2 id="q-text" class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed mb-6"></h2>
+
+                <div id="options-box" class="grid grid-cols-1 gap-3.5"></div>
+
+                <!-- กล่องทริคจำแม่น (โหมดฝึกทำ) -->
+                <div id="trick-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-pop">
+                    <div id="trick-header" class="font-heading font-bold text-lg mb-1"></div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-slate-700 text-sm sm:text-base mt-2">
+                        <strong class="text-amber-800">💡 ทริคจำแม่น:</strong> <span id="trick-text"></span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มควบคุมด้านล่าง -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQ()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3 rounded-2xl transition">⬅️ ข้อก่อนหน้า</button>
+                    <div class="flex gap-3 ml-auto w-full sm:w-auto justify-end">
+                        <button id="btn-next" onclick="nextQ()" class="hidden w-full sm:w-auto bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-bold px-7 py-3.5 rounded-2xl shadow-md transition">
+                            <span id="btn-next-label">ข้อถัดไป</span> ➡️
+                        </button>
+                        <button id="btn-submit" onclick="openSubmitModal()" class="hidden w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold px-7 py-3.5 rounded-2xl shadow-md transition">
+                            ✅ ส่งคำตอบทั้งหมด
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. หน้าสรุปผลคะแนน (RESULT VIEW)                          -->
+        <!-- ========================================================= -->
+        <section id="view-result" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-200 text-center">
+                <div id="res-set-name" class="text-sm font-heading font-semibold text-sky-600 bg-sky-50 inline-block px-4 py-1 rounded-full mb-3">ชุดที่ 1</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">สรุปผลคะแนนการทำแบบทดสอบ</h2>
+                <div id="res-stars" class="text-5xl sm:text-6xl my-4 tracking-widest animate-float">⭐⭐⭐</div>
+                <div class="inline-flex items-baseline gap-2 bg-amber-50 border-2 border-amber-200 px-8 py-4 rounded-3xl mb-4">
+                    <span id="res-score" class="text-5xl sm:text-6xl font-heading font-extrabold text-amber-500">20</span>
+                    <span class="text-2xl font-heading font-bold text-slate-400">/ <span id="res-total">20</span></span>
+                    <span id="res-pct" class="ml-2 text-lg font-heading font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-xl">100%</span>
+                </div>
+                <p id="res-msg" class="text-lg font-heading font-medium text-slate-700 max-w-xl mx-auto mb-6"></p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="btn-retry-wrong" onclick="retryWrong()" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold px-5 py-3 rounded-2xl shadow-md transition">
+                        🎯 ฝึกทำเฉพาะข้อที่ผิด (<span id="res-wrong-cnt">0</span> ข้อ)
+                    </button>
+                    <button onclick="retrySet()" class="bg-amber-400 hover:bg-amber-500 text-white font-bold px-5 py-3 rounded-2xl shadow-md transition">🔄 ทำชุดนี้อีกครั้ง</button>
+                    <button id="btn-next-set" onclick="nextSet()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl shadow-md transition">🚀 ทำชุดถัดไป</button>
+                    <button onclick="showHome()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3 rounded-2xl transition">🏠 กลับหน้าหลัก</button>
+                </div>
+            </div>
+
+            <!-- กราฟแท่งวิเคราะห์แยก 3 หมวด -->
+            <div class="bg-white/95 rounded-3xl p-5 sm:p-7 shadow-md border-2 border-sky-100">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3">📊 วิเคราะห์คะแนนแยกตามหมวดหมู่</h3>
+                <div id="res-breakdown" class="space-y-3"></div>
+            </div>
+
+            <!-- รายการเฉลยละเอียดพร้อมตัวกรอง -->
+            <div class="bg-white/95 rounded-3xl p-5 sm:p-7 shadow-md border-2 border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="text-xl font-bold text-slate-800">📋 ตรวจคำตอบและทริคจำละเอียด</h3>
+                    <div class="flex gap-2">
+                        <button id="flt-all" onclick="setReviewFilter('all')" class="px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-sky-500 text-white">ทั้งหมด</button>
+                        <button id="flt-wrong" onclick="setReviewFilter('wrong')" class="px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-slate-100 text-slate-600">เฉพาะข้อที่ผิด</button>
+                    </div>
+                </div>
+                <div id="res-review-list" class="space-y-4"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: ชีทสรุปสูตรจำ (4 แท็บ)                           -->
+    <!-- ========================================================= -->
+    <div id="modal-study" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-amber-200 animate-pop overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-400 to-orange-400 p-4 sm:p-5 text-white flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-bold">📖 ชีทสรุปสูตรจำ วิชาภาษาไทย ป.2</h2>
+                <button onclick="closeStudyModal()" class="bg-white/20 hover:bg-white/30 rounded-xl w-9 h-9 font-bold">✕</button>
+            </div>
+            <div class="bg-amber-50 px-4 pt-3 pb-2 border-b border-amber-100 flex flex-wrap gap-2">
+                <button onclick="switchStudyTab('st-1')" id="btn-st-1" class="st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold">1. เนื้อเรื่องทั้งหมด (7 เรื่อง)</button>
+                <button onclick="switchStudyTab('st-2')" id="btn-st-2" class="st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold">2. สูตรจำอักษรนำ</button>
+                <button onclick="switchStudyTab('st-3')" id="btn-st-3" class="st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold">3. สูตรจำตัวการันต์ 4 กลุ่ม</button>
+                <button onclick="switchStudyTab('st-4')" id="btn-st-4" class="st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold">4. คำถูก vs คำผิด</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1 text-sm sm:text-base leading-relaxed text-slate-700 space-y-4">
+                <div id="st-1" class="st-pane space-y-3"></div>
+                <div id="st-2" class="st-pane hidden space-y-3">
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+                        <h3 class="font-bold text-purple-800 mb-1">🔤 อักษรนำ คือ พยัญชนะต้น 2 ตัวเรียงกัน ประสมสระเดียวกัน</h3>
+                        <p><strong>1. ออกเสียง 1 พยางค์:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1 mt-1">
+                            <li><strong>ห นำ อักษรต่ำ 8 ตัว (ง น ญ ม ย ร ล ว):</strong> หงาย หนอน หญิง หมี หยิบ หรูหรา หลับ แหวน</li>
+                            <li><strong>อ นำ ย มี 4 คำเท่านั้น:</strong> <span class="font-bold text-purple-700">อย่า อยู่ อย่าง อยาก</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <p><strong>2. ออกเสียง 2 พยางค์ (พยางค์แรก อะ กึ่งเสียง พยางค์สองเสียง ห นำ):</strong></p>
+                        <ul class="list-disc pl-5 space-y-1 mt-1">
+                            <li><strong>อักษรสูง 11 ตัว (ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห) นำอักษรต่ำ:</strong> สนาม (สะ-หนาม), ฝรั่ง, ขนุน, ขนม, ถนน, ฉลาม, ฉลอง, สลัด, ฉมวก, ผนัง, สวัสดี, สง่า, สนุก, ขยะ, สมุด, ถวาย, ถนัด, สว่าง</li>
+                            <li><strong>อักษรกลาง 9 ตัว (ก จ ฎ ฏ ด ต บ ป อ) นำอักษรต่ำ:</strong> จมูก (จะ-หมูก), จรวด, ปรอท, ปลัด, ตลาด, ตลก, ตลอด, อร่อย, องุ่น, ตลับ, กนก, จรัส, ตลิ่ง, ตวาด, อนาถ, อร่าม, จวัก</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="st-3" class="st-pane hidden space-y-3">
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1.5">
+                        <h3 class="font-bold text-rose-800">✨ ตัวการันต์ = พยัญชนะที่มีไม้ทัณฑฆาต ( ์ ) กำกับ → ไม่อ่านออกเสียง</h3>
+                        <p><strong>กลุ่ม 1 อยู่กลางคำ (คำต่างประเทศ):</strong> กอล์ฟ ชอล์ก คอนเสิร์ต การ์ตูน กีตาร์ เกียร์ เชียร์ สีโปสเตอร์ เต็นท์</p>
+                        <p><strong>กลุ่ม 2 ท้ายคำ พยัญชนะ 1 ตัว:</strong> สัตว์ ศูนย์ ยักษ์ แพทย์ มนุษย์ สัปดาห์ รถยนต์ หุ่นยนต์ วันเสาร์ วันศุกร์ อาทิตย์ โทรศัพท์ ประโยชน์ โทรทัศน์ สตางค์ สงฆ์ เทศน์ เจดีย์ หนังสือพิมพ์ กฎเกณฑ์ กุมภาพันธ์ เถาวัลย์ ดาวฤกษ์ เทพารักษ์ ประพันธ์ ประสงค์ สัมพันธ์ อารมณ์ ลูกศิษย์ ผลลัพธ์ โทษทัณฑ์ เหตุการณ์ ราชสีห์ ไปรษณีย์ วรรณยุกต์ ทุกข์ใจ ไดโนเสาร์ ทศกัณฐ์ อาจารย์ ซื่อสัตย์ มัธยัสถ์ สมบูรณ์ สหกรณ์ ทรัพย์ อุปกรณ์ ไตรรงค์ ประดิษฐ์ สวดมนต์ พิสูจน์ สุขสันต์</p>
+                        <p><strong>กลุ่ม 3 ท้ายคำ พยัญชนะ 2 ตัว:</strong> เวทมนตร์ นิรันดร์ ดวงจันทร์ อัฒจันทร์ พระอินทร์ รัตนโกสินทร์ สุรินทร์ สายสิญจน์ สัญลักษณ์ ภาพยนตร์ วิทยาศาสตร์ คณิตศาสตร์ ประวัติศาสตร์ ดาราศาสตร์ ภูมิศาสตร์ พระลักษมณ์ พระพักตร์ จันทน์กะพ้อ</p>
+                        <p><strong>กลุ่ม 4 ท้ายคำ พยัญชนะและสระ:</strong> บริสุทธิ์ เมล็ดพันธุ์ พันธุ์ไม้ ขยายพันธุ์ เผ่าพันธุ์ ศักดิ์ศรี ศักดิ์สิทธิ์ สัมฤทธิ์ ฤทธิ์เดช รามเกียรติ์ เปรมปรีดิ์</p>
+                    </div>
+                </div>
+                <div id="st-4" class="st-pane hidden">
+                    <table class="w-full border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-sky-100 text-sky-900 font-heading">
+                                <th class="p-2.5 border border-sky-200 text-left">✅ เขียนถูก</th>
+                                <th class="p-2.5 border border-sky-200 text-left">❌ มักเขียนผิด</th>
+                                <th class="p-2.5 border border-sky-200 text-left">💡 จุดช่วยจำ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="p-2 border font-bold text-emerald-700">หลงใหล</td><td class="p-2 border text-rose-600 line-through">หลงไหล</td><td class="p-2 border">หลงใหล ใช้ ใ (ไม้ม้วน) / เหลวไหล น้ำไหล ใช้ ไ</td></tr>
+                            <tr class="bg-slate-50"><td class="p-2 border font-bold text-emerald-700">ภาพยนตร์</td><td class="p-2 border text-rose-600 line-through">ภาพยนต์</td><td class="p-2 border">ภาพยนตร์ ใช้ ตร์ (2 ตัว) / รถยนต์ หุ่นยนต์ ใช้ ต์</td></tr>
+                            <tr><td class="p-2 border font-bold text-emerald-700">ประพันธ์ / สัมพันธ์</td><td class="p-2 border text-rose-600 line-through">ประพันธุ์</td><td class="p-2 border">แต่งเรื่อง/เกี่ยวข้อง ใช้ ธ์ ไม่มีสระอุ</td></tr>
+                            <tr class="bg-slate-50"><td class="p-2 border font-bold text-emerald-700">ขยายพันธุ์ / เผ่าพันธุ์</td><td class="p-2 border text-rose-600 line-through">ขยายพันธ์</td><td class="p-2 border">พืช/สัตว์/เชื้อสาย ใช้ ธุ์ มีสระอุ</td></tr>
+                            <tr><td class="p-2 border font-bold text-emerald-700">รัตนโกสินทร์</td><td class="p-2 border text-rose-600 line-through">รัตนโกสินท์</td><td class="p-2 border">พระอินทร์ / รัตนโกสินทร์ ใช้ ทร์ (2 ตัว)</td></tr>
+                            <tr class="bg-slate-50"><td class="p-2 border font-bold text-emerald-700">เวทมนตร์ vs สวดมนต์</td><td class="p-2 border text-rose-600 line-through">เวทมนต์</td><td class="p-2 border">เวทมนตร์ (ตร์ 2 ตัว) / สวดมนต์ (ต์ 1 ตัว)</td></tr>
+                            <tr><td class="p-2 border font-bold text-emerald-700">สุขสันต์</td><td class="p-2 border text-rose-600 line-through">สุขสัณฑ์ / สุขสรรค์</td><td class="p-2 border">สุขสันต์วันเกิด ใช้ สันต์</td></tr>
+                            <tr class="bg-slate-50"><td class="p-2 border font-bold text-emerald-700">โทรทัศน์</td><td class="p-2 border text-rose-600">อ่านผิด: โท-ทัด</td><td class="p-2 border">ต้องอ่านว่า โท-ระ-ทัด</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t text-center">
+                <button onclick="closeStudyModal()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-2.5 rounded-2xl shadow">เข้าใจแล้ว ไปทำข้อสอบเลย! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: แฟลชการ์ด 3D พลิกได้ (40 คำ)                      -->
+    <!-- ========================================================= -->
+    <div id="modal-flashcard" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-4 border-purple-200 animate-pop">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg sm:text-xl font-bold text-purple-800">🃏 แฟลชการ์ดช่วยจำ (40 คำ)</h2>
+                <button onclick="closeFlashcardModal()" class="bg-slate-100 hover:bg-slate-200 rounded-xl w-9 h-9 font-bold">✕</button>
+            </div>
+            <!-- ตัวกรองหมวดแฟลชการ์ด -->
+            <div class="flex flex-wrap gap-1.5 mb-3" id="fc-filters"></div>
+            <div class="flex justify-between items-center text-xs font-heading text-slate-500 mb-3">
+                <span id="fc-counter">ใบที่ 1 / 40</span>
+                <span>จำได้แล้ว <strong id="fc-known-count" class="text-emerald-600">0</strong> / 40 คำ</span>
+            </div>
+            <!-- การ์ด 3D -->
+            <div class="perspective h-60 sm:h-64 cursor-pointer mb-4" onclick="flipCard()">
+                <div id="fc-inner" class="flip-inner">
+                    <div class="flip-face bg-gradient-to-br from-purple-50 to-sky-50 border-2 border-purple-200 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-inner">
+                        <span id="fc-cat-badge" class="text-xs font-heading font-semibold bg-purple-100 text-purple-700 px-3 py-1 rounded-full mb-3">หมวด</span>
+                        <div id="fc-front-word" class="text-4xl sm:text-5xl font-heading font-bold text-slate-800 mb-3">คำศัพท์</div>
+                        <p class="text-xs text-slate-400">👆 แตะที่การ์ดเพื่อพลิกดูคำอ่านและทริคจำ</p>
+                    </div>
+                    <div class="flip-face flip-back bg-gradient-to-br from-amber-50 to-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-inner">
+                        <div id="fc-back-word" class="text-3xl sm:text-4xl font-heading font-bold text-slate-800 mb-2"></div>
+                        <div class="text-lg font-heading font-semibold text-sky-700 mb-2">อ่านว่า: <span id="fc-back-read"></span></div>
+                        <div class="bg-white/90 border border-amber-200 rounded-xl px-4 py-2 text-sm text-slate-700 max-w-md">
+                            <strong>💡 ทริคจำ:</strong> <span id="fc-back-trick"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ปุ่มควบคุมแฟลชการ์ด -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="prevCard()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl">⬅️ ก่อนหน้า</button>
+                <button onclick="speakFlashcard()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-2.5 rounded-xl">🔊 ฟังเสียง</button>
+                <button id="fc-btn-known" onclick="toggleKnownCard()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-4 py-2.5 rounded-xl">✅ จำได้แล้ว</button>
+                <button onclick="nextCard()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold px-4 py-2.5 rounded-xl">ถัดไป ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ยืนยันส่งคำตอบ -->
+    <div id="modal-submit" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-emerald-200 animate-pop">
+            <div class="text-5xl mb-2">📝</div>
+            <h3 class="text-xl font-bold mb-2">ยืนยันการส่งคำตอบ?</h3>
+            <p id="submit-msg" class="text-slate-600 text-sm mb-5"></p>
+            <div class="flex gap-3">
+                <button onclick="closeSubmitModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-2xl">ตรวจทานก่อน</button>
+                <button onclick="confirmSubmit()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-2xl shadow">ส่งเลย ✅</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ยืนยันรีเซ็ตสถิติ -->
+    <div id="modal-reset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-rose-200 animate-pop">
+            <div class="text-5xl mb-2">🗑️</div>
+            <h3 class="text-xl font-bold mb-2">ล้างสถิติทั้งหมด?</h3>
+            <p class="text-slate-600 text-sm mb-5">คะแนนทั้ง 10 ชุด แฟลชการ์ดที่จำได้ และสมุดคำที่เคยผิดจะถูกรีเซ็ต ต้องการทำต่อหรือไม่?</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-2xl">ยกเลิก</button>
+                <button onclick="confirmReset()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 rounded-2xl shadow">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: PASSAGES + 10 SETS (200 Qs) + 40 FLASHCARDS   -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. คลังเนื้อเรื่องครบ 7 เรื่อง (ใช้ในข้อที่ 1-2 ของทุกชุด 1-10)
+        const PASSAGES = {
+            fish: {
+                title: 'เรื่อง ปลา',
+                text: 'ปลาหายใจด้วยเหงือกและว่ายน้ำได้ด้วยครีบ ปลาที่เราชอบเลี้ยงไว้ดูเล่น ได้แก่ ปลาเงิน ปลาทอง ปลากัด ปลาเทวดา ส่วนปลาที่เราเลี้ยงไว้เป็นอาหาร ได้แก่ ปลาช่อน ปลาดุก ซึ่งเป็นปลาน้ำจืด แต่ปลาที่รับประทานบ่อย ๆ คือ ปลาทู ซึ่งเป็นปลาทะเล'
+            },
+            market: {
+                title: 'บทร้อยกรอง เรื่อง ไปตลาดกับคุณแม่ (อัชชา แสงอัสนีย์)',
+                text: 'ไปตลาดกับคุณแม่        ฉันชะแง้ดูสิ่งของ\nองุ่นฝรั่งน่าลิ้มลอง       มองขนุนเหลืองอร่าม\nท่านพามาซื้อปู          ชวนไปดูกุ้งก้ามกราม\nปลาสวายหมึกตัวงาม      ต้มใส่ชามอร่อยน่าชิม'
+            },
+            sunday: {
+                title: 'เรื่อง เช้าวันอาทิตย์ที่สดใส',
+                text: 'เช้าวันอาทิตย์นี้มีอากาศบริสุทธิ์สดชื่นดีจริง คุณครูและอาจารย์มักสอนลูกศิษย์ให้มีความซื่อสัตย์ ขยัน และมัธยัสถ์ รู้จักประหยัดอดออมเพื่อประโยชน์ในอนาคต'
+            },
+            scout: {
+                title: 'เรื่อง ค่ายลูกเสือและงานคอนเสิร์ต',
+                text: 'วันเสาร์นี้ลูกเสือและเนตรนารีช่วยกันกางเต็นท์พักแรมในค่ายลูกเสือ แดนตั้งใจประดิษฐ์ของชิ้นพิเศษ ส่วนพี่ชอบดูการแสดงคอนเสิร์ต กองเชียร์ร้องเพลงดังกึกก้อง ตอนพักแวะซื้อนมกล่องราคา 12 บาท 50 สตางค์'
+            },
+            library: {
+                title: 'เรื่อง ห้องสมุดวันหยุด',
+                text: 'ในวันหยุดสุดสัปดาห์ น้ำใสไปห้องสมุดเพื่ออ่านหนังสือพิมพ์และการ์ตูนเกี่ยวกับไดโนเสาร์ จากนั้นเธอยืมหนังสือวิทยาศาสตร์ คณิตศาสตร์ ดาราศาสตร์ และประวัติศาสตร์ กลับไปอ่านที่บ้าน และดูภาพยนตร์สารคดีกับครอบครัว'
+            },
+            medic: {
+                title: 'เรื่อง คุณพ่อกับฉลากยาและสนามเด็กเล่น',
+                text: 'เมื่อวานน้องไม่สบาย แพทย์จึงใช้ปรอทวัดไข้และให้ยามา พ่ออ่านฉลากยาที่ขวดอย่างละเอียดก่อนให้น้องกินยา เมื่อน้องหายดีแล้ว พ่อจึงพามาเล่นที่สนามเด็กเล่นและพับจรวดกระดาษพุ่งแข่งกันอย่างสนุกสนาน'
+            },
+            garden: {
+                title: 'เรื่อง สวนหลังบ้านและนิทานก่อนนอน',
+                text: 'หลังบ้านมีสวนผักที่ปลูกกะหล่ำปลีและดอกหงอนไก่ มีเถาวัลย์เลื้อยข้างผนัง และมีจิ้งหรีดร้องเสียงดัง ตอนค่ำคุณยายเล่าเรื่องรามเกียรติ์ที่มีพระอินทร์ พระลักษมณ์ และทศกัณฐ์ผู้มีฤทธิ์เดชและเวทมนตร์ศักดิ์สิทธิ์ให้ฟังใต้แสงดวงจันทร์'
+            }
+        };
+
+        const CATS = ['📖 อ่านจับใจความ', '🔤 คำที่มีอักษรนำ', '✨ คำที่มีตัวการันต์'];
+        const CAT_BADGES = ['bg-sky-100 text-sky-800', 'bg-purple-100 text-purple-800', 'bg-rose-100 text-rose-800'];
+        const LABELS = ['ก.', 'ข.', 'ค.', 'ง.'];
+        const OPT_COLORS = ['bg-sky-500 text-white', 'bg-amber-500 text-white', 'bg-purple-500 text-white', 'bg-rose-500 text-white'];
+
+        // 2. คลังข้อสอบ 10 ชุด x 20 ข้อ = 200 ข้อไม่ซ้ำกัน
+        // รูปแบบย่อ: [cat, q, [a,b,c,d], ansIdx, trick, passageKey]
+        const SETS = [
+            {
+                id: 1, title: 'ชุดที่ 1: พื้นฐานอักษรนำ & ตัวการันต์', icon: '🐟', color: 'from-sky-500 to-blue-500', passageLabel: 'เรื่อง ปลา',
+                qs: [
+                    [0,'จากเนื้อเรื่อง ปลาหายใจด้วยอวัยวะใด?',['เหงือก','ครีบ','หาง','เกล็ด'],0,'ปลาหายใจด้วย "เหงือก" และว่ายน้ำด้วย "ครีบ"','fish'],
+                    [0,'จากเนื้อเรื่อง ปลาชนิดใดต่อไปนี้ไม่ใช่ปลาน้ำจืด?',['ปลาช่อน','ปลาดุก','ปลาทู','ปลาทอง'],2,'ปลาทูเป็นปลาทะเล ส่วนปลาช่อน ปลาดุก เป็นปลาน้ำจืด','fish'],
+                    [1,'คำที่มี "อักษรนำ" มีลักษณะอย่างไร?',['พยัญชนะต้น 2 ตัวเรียงกันประสมสระเดียวกัน','มีไม้ทัณฑฆาตอยู่ข้างบน','มีตัวสะกด 2 ตัว','ออกเสียง 3 พยางค์เสมอ'],0,'อักษรนำ = พยัญชนะต้น 2 ตัวเรียงกัน ประสมสระเดียวกัน','null'],
+                    [1,'คำที่มี "อ นำ ย" มีกี่คำ และได้แก่คำใดบ้าง?',['4 คำ คือ อย่า อยู่ อย่าง อยาก','3 คำ คือ อย่า อยู่ อย่าง','4 คำ คือ อย่า อยู่ ยาก ยาว','2 คำ คือ อย่า อยาก'],0,'ท่องจำง่าย ๆ: "อย่า อยู่ อย่าง อยาก" มีแค่ 4 คำเท่านั้น!',null],
+                    [1,'ข้อใดเป็นคำอักษรนำออกเสียงพยางค์เดียวทั้งหมด?',['หงาย หนอน หมี','สนาม ถนน ตลาด','จมูก องุ่น ขนม','ฉลาม ฝรั่ง จรวด'],0,'ห นำ อักษรต่ำ 8 ตัว (ง น ญ ม ย ร ล ว) ออกเสียงแค่ 1 พยางค์',null],
+                    [1,'คำว่า "สนาม" อ่านออกเสียงอย่างไร?',['สะ-หนาม','สะ-นาม','สา-นาม','สนาม'],0,'ส (อักษรสูง) นำ น (อักษรต่ำ) พยางค์หลังออกเสียงเหมือนมี ห นำ = สะ-หนาม',null],
+                    [1,'คำว่า "จมูก" อ่านออกเสียงอย่างไร?',['จะ-หมูก','จะ-มูก','จา-มูก','จะ-มุก'],0,'จ (อักษรกลาง) นำ ม (อักษรต่ำ) อ่านว่า จะ-หมูก',null],
+                    [1,'ข้อใดเป็นคำที่มีอักษรนำ?',['จรัส','ทราย','จริง','แผล'],0,'จรัส (จะ-หรัด) เป็นอักษรนำ ส่วน ทราย จริง แผล เป็นคำควบกล้ำ',null],
+                    [1,'ข้อใดไม่ใช่คำอักษรนำ?',['แผล','ตลก','ผลิต','ขนุน'],0,'แผล เป็นคำควบกล้ำแท้ (ผ+ล) ไม่ใช่อักษรนำ',null],
+                    [1,'อักษรสูงมีทั้งหมดกี่ตัว?',['11 ตัว','9 ตัว','8 ตัว','10 ตัว'],0,'อักษรสูง 11 ตัว: ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห',null],
+                    [1,'คำว่า "หงอน" เป็นคำอักษรนำลักษณะใด?',['ห นำ ง','ห นำ น','ห นำ ร','อ นำ ย'],0,'หงอน มี ห นำ ง ออกเสียง 1 พยางค์',null],
+                    [2,'เครื่องหมาย ( ์ ) ที่กำกับอยู่บนตัวการันต์เรียกว่าอะไร?',['ไม้ทัณฑฆาต','ไม้ไต่คู้','ไม้ยมก','ไม้หันอากาศ'],0,'ไม้ทัณฑฆาต ( ์ ) แปลว่า ไม้ฆ่าเสียง ใส่บนตัวไหนไม่อ่านตัวนั้น',null],
+                    [2,'คำว่า "สัตว์" อ่านออกเสียงอย่างไร?',['สัด','สัด-วะ','สะ-วัด','สัด-ตะ'],0,'สัตว์ มี ว การันต์ (ว์) ไม่ออกเสียง ว อ่านว่า สัด',null],
+                    [2,'คำใดมีตัวการันต์เป็นพยัญชนะ 1 ตัว?',['แพทย์','ดวงจันทร์','เมล็ดพันธุ์','วิทยาศาสตร์'],0,'แพทย์ มี ย การันต์ (ย์) เพียง 1 ตัว',null],
+                    [2,'คำใดมีตัวการันต์เป็นพยัญชนะ 2 ตัว?',['ดวงจันทร์','ศูนย์','ยักษ์','บริสุทธิ์'],0,'ดวงจันทร์ มี ทร์ เป็นตัวการันต์ 2 ตัว',null],
+                    [2,'คำใดมีตัวการันต์เป็นพยัญชนะและสระ?',['บริสุทธิ์','โทรศัพท์','ภาพยนตร์','รถยนต์'],0,'บริสุทธิ์ มี ธิ์ (พยัญชนะ ธ + สระอิ) เป็นตัวการันต์',null],
+                    [2,'คำใดมีตัวการันต์อยู่กลางคำ?',['กอล์ฟ','สตางค์','สงฆ์','เทศน์'],0,'กอล์ฟ มี ล์ อยู่กลางคำ เป็นคำยืมจากภาษาต่างประเทศ',null],
+                    [2,'คำว่า "โทรศัพท์" อ่านออกเสียงอย่างไร?',['โท-ระ-สับ','โท-สับ','โท-ระ-สะ-พัด','โทน-สับ'],0,'โทรศัพท์ อ่านว่า โท-ระ-สับ (ท การันต์ไม่ออกเสียง)',null],
+                    [2,'คำว่า "สัปดาห์" อ่านออกเสียงอย่างไร?',['สับ-ดา','สับ-ปะ-ดา','สับ-ดา-หะ','สะ-ปะ-ดา'],0,'สัปดาห์ มี ห์ การันต์ อ่านว่า สับ-ดา',null],
+                    [2,'คำว่า "ยักษ์" และ "ศูนย์" มีตัวการันต์กี่ตัว?',['พยัญชนะ 1 ตัวเหมือนกัน','พยัญชนะ 2 ตัวเหมือนกัน','พยัญชนะและสระ','อยู่กลางคำ'],0,'ยักษ์ (ษ์) และ ศูนย์ (ย์) ต่างมีพยัญชนะการันต์ 1 ตัว',null]
+                ]
+            },
+            {
+                id: 2, title: 'ชุดที่ 2: บทร้อยกรอง & คำอ่านแม่นยำ', icon: '🛒', color: 'from-pink-500 to-rose-500', passageLabel: 'ไปตลาดกับคุณแม่',
+                qs: [
+                    [0,'จากบทร้อยกรอง ผลไม้ชนิดใดที่มีสีเหลืองอร่าม?',['ขนุน','องุ่น','ฝรั่ง','ปู'],0,'ในบทร้อยกรองระบุว่า "มองขนุนเหลืองอร่าม"','market'],
+                    [0,'จากบทร้อยกรอง สัตว์น้ำชนิดใดที่นำมาต้มใส่ชามอร่อยน่าชิม?',['ปลาสวายและหมึก','ปูและกุ้งก้ามกราม','ปลาช่อนและปลาดุก','ปลาทูและปลาทอง'],0,'ในบทร้อยกรองระบุว่า "ปลาสวายหมึกตัวงาม ต้มใส่ชามอร่อยน่าชิม"','market'],
+                    [1,'อักษรกลางมีทั้งหมดกี่ตัว?',['9 ตัว','11 ตัว','8 ตัว','10 ตัว'],0,'อักษรกลาง 9 ตัว: ก จ ฎ ฏ ด ต บ ป อ (ไก่ จิก เด็ก ตาย...)',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ล" ทั้งหมด?',['เหลา เหลว ไหล','หนอน หน้า หนู','แหวน หวี หวาน','หมี หมอ หมวก'],0,'เหลา เหลว ไหล ล้วนขึ้นต้นด้วย ห นำ ล',null],
+                    [1,'คำว่า "ถนน" อ่านออกเสียงอย่างไร?',['ถะ-หนน','ถะ-นน','ถะ-หนอน','ถนน'],0,'ถ (สูง) นำ น (ต่ำ) อ่านว่า ถะ-หนน',null],
+                    [1,'คำว่า "ปรอท" อ่านออกเสียงอย่างไร?',['ปะ-หรอด','ปะ-ลอด','ปะ-รอด','ปอ-รอด'],0,'ป (กลาง) นำ ร (ต่ำ) อ่านว่า ปะ-หรอด',null],
+                    [1,'คำว่า "ตลาด" อ่านออกเสียงอย่างไร?',['ตะ-หลาด','ตะ-ลาด','ตา-ลาด','ตะ-หลัด'],0,'ต (กลาง) นำ ล (ต่ำ) อ่านว่า ตะ-หลาด',null],
+                    [1,'ข้อใดเป็นคำที่มี "อักษรสูงนำอักษรต่ำ"?',['ฉลาม','จรวด','ตลาด','องุ่น'],0,'ฉ เป็นอักษรสูง นำ ล (อักษรต่ำ) อ่านว่า ฉะ-หลาม',null],
+                    [1,'"ฉัน ___ รับประทาน ___ ยวงเหลือง ๆ กลิ่นหอม" ควรเติมคำใด?',['อยาก, ขนุน','อยู่, กล้วย','อยาก, ทุเรียน','อย่า, องุ่น'],0,'อยาก (อ นำ ย) + ขนุน (อักษรนำ 2 พยางค์) มีลักษณะเป็นยวงเหลืองหอม',null],
+                    [1,'คำที่มีอักษรนำข้อใดสะกดไม่ถูกต้อง?',['หลงไหล','หยากไย่','เหลวไหล','หลงใหล'],0,'จำแม่น ๆ: "หลงใหล" ใช้ ใ (ไม้ม้วน) ส่วน เหลวไหล ใช้ ไ (ไม้มลาย)',null],
+                    [1,'"ใคร ๆ ออกไปธุระกันหมด เหลือเรา 2 คน ช่างเงียบ ___ จัง" ควรเติมคำใด?',['เหงา','หงัด','หงอย','หงาย'],0,'เงียบเหงา (ห นำ ง) เหมาะสมกับประโยคที่สุด',null],
+                    [2,'คำว่า "มนุษย์" อ่านออกเสียงอย่างไร?',['มะ-นุด','มะ-นุด-สะ','มะ-นุด-ยะ','หมะ-นุด'],0,'มนุษย์ มี ย การันต์ (ย์) อ่านว่า มะ-นุด',null],
+                    [2,'คำว่า "ประโยชน์" อ่านออกเสียงอย่างไร?',['ประ-โหยด','ประ-โยด','ปะ-โยด-ชะ','ประ-โหยด-นะ'],0,'ประโยชน์ มี น การันต์ (น์) อ่านว่า ประ-โหยด',null],
+                    [2,'คำว่า "โทรทัศน์" อ่านออกเสียงอย่างไร?',['โท-ระ-ทัด','โท-ทัด','โท-ระ-ทัด-นะ','โท-ทัด-สะ'],0,'ระวังข้อสอบหลอก! โทรทัศน์ ต้องอ่านว่า โท-ระ-ทัด (ไม่ใช่ โท-ทัด)',null],
+                    [2,'คำว่า "เวทมนตร์" อ่านออกเสียงอย่างไร?',['เวด-มน','เว-ทะ-มน','เวด-มน-ตะ','เวด-มน-ตระ'],0,'เวทมนตร์ ใช้ ตร์ (2 ตัว) อ่านว่า เวด-มน',null],
+                    [2,'คำว่า "สัญลักษณ์" อ่านออกเสียงอย่างไร?',['สัน-ยะ-ลัก','สัน-ลัก','สะ-ลัก','สัน-ยะ-ลัก-สะ'],0,'สัญลักษณ์ มี ษณ์ (2 ตัว) อ่านว่า สัน-ยะ-ลัก',null],
+                    [2,'คำว่า "ภาพยนตร์" อ่านออกเสียงอย่างไร?',['พาบ-พะ-ยน','พาบ-ยน','พาบ-พะ-ยน-ตะ','พาบ-พะ-ยน-ตระ'],0,'ภาพยนตร์ มี ตร์ (2 ตัว) อ่านว่า พาบ-พะ-ยน',null],
+                    [2,'คำใดเขียนตัวการันต์ไม่ถูกต้อง?',['ภาพยนต์','หุ่นยนต์','รถยนต์','ยานยนต์'],0,'จำให้ขึ้นใจ: ภาพยนตร์ ใช้ ตร์ (2 ตัว) ส่วน รถยนต์ หุ่นยนต์ ใช้ ต์',null],
+                    [2,'คำว่า "คอนเสิร์ต" มีตัวการันต์อยู่ที่ตำแหน่งใด?',['กลางคำ','ต้นคำ','ท้ายคำ','ไม่มีตัวการันต์'],0,'คอนเสิร์ต มี ร์ อยู่กลางคำ เป็นคำจากภาษาต่างประเทศ',null],
+                    [2,'คำว่า "เมล็ดพันธุ์" อ่านออกเสียงอย่างไร?',['มะ-เล็ด-พัน','เม็ด-พัน','มะ-เล็ด-พัน-ทุ','มะ-เล็ด-พัด'],0,'เมล็ดพันธุ์ มี ธุ์ (พยัญชนะ+สระ) อ่านว่า มะ-เล็ด-พัน',null]
+                ]
+            },
+            {
+                id: 3, title: 'ชุดที่ 3: เจาะลึกเรื่องปลา & คำมักเขียนผิด', icon: '🌟', color: 'from-emerald-500 to-teal-500', passageLabel: 'เรื่อง ปลา',
+                qs: [
+                    [0,'จากเนื้อเรื่อง ถ้าปลาไม่มีครีบจะเป็นอย่างไร?',['ว่ายน้ำไม่ได้','หายใจไม่ได้','มองไม่เห็น','กินอาหารไม่ได้'],0,'ปลาว่ายน้ำได้ด้วยครีบ ถ้าไม่มีครีบก็จะว่ายน้ำไม่ได้','fish'],
+                    [0,'จากเนื้อเรื่อง ข้อใดคือปลาที่เลี้ยงไว้ดูเล่นทั้งหมด?',['ปลาเงิน ปลาทอง ปลากัด ปลาเทวดา','ปลาช่อน ปลาดุก ปลาทู','ปลาทู ปลาเงิน ปลาช่อน','ปลากัด ปลาดุก ปลาเทวดา'],0,'ปลาดูเล่นมี 4 ชนิด: ปลาเงิน ปลาทอง ปลากัด ปลาเทวดา','fish'],
+                    [1,'"เขาเขียนด้วยมือซ้ายไม่ถ_ด" พยัญชนะในช่องว่างคือตัวใด?',['น','ม','ล','ง'],0,'ถนัด (ถะ-หนัด) เป็นอักษรสูงนำอักษรต่ำ เติม น',null],
+                    [1,'คำที่มีอักษรนำในข้อใดสะกดถูกต้องทั้ง 2 คำ?',['เทขยะ หลายอย่าง','สุจริต น้ำใหล','หยดน้ำ อดหยาก','หลงไหล หยากไย่'],0,'เทขยะ หลายอย่าง ถูกทั้งคู่ (น้ำไหล ใช้ ไ / อดอยาก ใช้ อ นำ ย)',null],
+                    [1,'"เขาสะดุดรากไม้จนเซ ___ ล้มลง" ควรเติมคำใด?',['ถลา','ไถล','ถลำ','ถลอก'],0,'เซถลา หมายถึง เสียหลักเซพุ่งไปข้างหน้า',null],
+                    [1,'คำอ่าน "ผะ-หวา" เขียนเป็นคำได้ว่าอย่างไร?',['ผวา','ผะหวา','ผหวา','ฝวา'],0,'ผวา อ่านว่า ผะ-หวา (ผ สูง นำ ว ต่ำ)',null],
+                    [1,'คำอ่าน "อะ-หงุ่น" เขียนเป็นคำได้ว่าอย่างไร?',['องุ่น','อะหงุ่น','อหงุ่น','องุน'],0,'องุ่น อ่านว่า อะ-หงุ่น (อ กลาง นำ ง ต่ำ)',null],
+                    [1,'คำอ่าน "ขะ-หนะ" เขียนเป็นคำได้ว่าอย่างไร?',['ขณะ','ขหนะ','ขะนะ','ขะหนะ'],0,'ขณะ อ่านว่า ขะ-หนะ (ข สูง นำ ณ ต่ำ)',null],
+                    [1,'คำอ่าน "ตะ-หลิ่ง" เขียนเป็นคำได้ว่าอย่างไร?',['ตลิ่ง','ตะหลิ่ง','ตหลิ่ง','ตลิง'],0,'ตลิ่ง อ่านว่า ตะ-หลิ่ง (ต กลาง นำ ล ต่ำ)',null],
+                    [1,'คำอ่าน "สะ-หมุด" เขียนเป็นคำได้ว่าอย่างไร?',['สมุด','สะหมุด','สหมุด','สมุท'],0,'สมุด อ่านว่า สะ-หมุด (ส สูง นำ ม ต่ำ)',null],
+                    [1,'คำว่า "ฉมวก" อ่านออกเสียงอย่างไร?',['ฉะ-หมวก','ฉะ-มวก','ฉา-มวก','ฉะ-หมอก'],0,'ฉมวก อ่านว่า ฉะ-หมวก (เครื่องมือแทงปลา)',null],
+                    [2,'คำว่า "วิทยาศาสตร์" อ่านออกเสียงอย่างไร?',['วิด-ทะ-ยา-สาด','วิด-ยา-สาด','วิด-ทะ-ยา-สาด-ตระ','วิด-ทะ-ยา-สาน'],0,'วิทยาศาสตร์ มี ตร์ (2 ตัว) อ่านว่า วิด-ทะ-ยา-สาด',null],
+                    [2,'คำว่า "ศักดิ์ศรี" อ่านออกเสียงอย่างไร?',['สัก-สี','สัก-ดิ-สี','สัก-กะ-สี','สัก-ดี-สี'],0,'ศักดิ์ศรี มี ดิ์ (พยัญชนะ+สระ) อ่านว่า สัก-สี',null],
+                    [2,'คำใดเขียนตัวการันต์ไม่ถูกต้อง?',['ประพันธุ์','ขยายพันธุ์','สัมพันธ์','ประพันธ์'],0,'ประพันธ์ (แต่งเรื่อง) ใช้ ธ์ ไม่มีสระอุ! (ขยายพันธุ์ จึงมีสระอุ)',null],
+                    [2,'คำใดเขียนตัวการันต์ไม่ถูกต้อง?',['รัตนโกสินท์','ภูมิศาสตร์','ศักดิ์สิทธิ์','รัตนโกสินทร์'],0,'รัตนโกสินทร์ ต้องมี ทร์ (2 ตัว) เหมือน พระอินทร์',null],
+                    [2,'คำใดอ่านไม่ถูกต้อง?',['โทรทัศน์ อ่านว่า โท-ทัด','สัญลักษณ์ อ่านว่า สัน-ยะ-ลัก','สหกรณ์ อ่านว่า สะ-หะ-กอน','พระอินทร์ อ่านว่า พระ-อิน'],0,'โทรทัศน์ ต้องอ่านว่า โท-ระ-ทัด',null],
+                    [2,'คำอ่านข้อใดเมื่อเขียนเป็นคำแล้วมีพยัญชนะการันต์ 1 ตัว?',['สวด-มน','พระ-อิน','เวด-มน','ดวง-จัน'],0,'สวดมนต์ ใช้ ต์ 1 ตัว ส่วน พระอินทร์ เวทมนตร์ ดวงจันทร์ มี 2 ตัว',null],
+                    [2,'คำใดมีตัวการันต์เหมือนคำว่า "เหตุการณ์"?',['สมบูรณ์','ประโยชน์','อาทิตย์','รถยนต์'],0,'เหตุการณ์ และ สมบูรณ์ ใช้ ณ การันต์ (ณ์) เหมือนกัน',null],
+                    [2,'คำใดหมายถึง "ทดลองให้เห็นจริง ทดลองหาความจริง"?',['พิสูจน์','พิพัฒน์','พิทักษ์','ประสงค์'],0,'พิสูจน์ (น์) = ทดลองให้เห็นจริง',null],
+                    [2,'"ทุกคนร้องเพลงสุข ___ วันคล้ายวันเกิดให้พี่" ควรเติมคำใด?',['สันต์','สัณฑ์','สรรค์','สันท์'],0,'สุขสันต์วันเกิด ใช้ สันต์ (ต์ การันต์)',null]
+                ]
+            },
+            {
+                id: 4, title: 'ชุดที่ 4: บทร้อยกรอง & ความหมายคำศัพท์', icon: '💡', color: 'from-amber-500 to-orange-500', passageLabel: 'ไปตลาดกับคุณแม่',
+                qs: [
+                    [0,'จากบทร้อยกรอง คุณแม่ชวนฉันไปดูสัตว์น้ำชนิดใดบ้าง?',['ปู กุ้งก้ามกราม ปลาสวาย หมึก','ปลาเงิน ปลาทอง ปลากัด','ปลาช่อน ปลาดุก ปลาทู','ปลาฉลาม ปลาวาฬ โลมา'],0,'ในบทร้อยกรองมี ปู กุ้งก้ามกราม ปลาสวาย และหมึก','market'],
+                    [0,'จากบทร้อยกรอง ข้อใดเป็นคำที่มีอักษรนำในบทกลอนทั้งหมด?',['ตลาด องุ่น ฝรั่ง ขนุน อร่อย','คุณแม่ สิ่งของ ซื้อปู ชาม','ฉัน ชะแง้ ก้ามกราม น่าชิม','ท่าน พามา ชวนไป ตัวงาม'],0,'ตลาด องุ่น ฝรั่ง ขนุน อร่อย ล้วนเป็นคำอักษรนำ 2 พยางค์ในบทกลอน','market'],
+                    [1,'คำอ่าน "จะ-หวัก" เขียนเป็นคำได้ว่าอย่างไร?',['จวัก','จะหวัก','จหวัก','จวัค'],0,'จวัก อ่านว่า จะ-หวัก (จ กลาง นำ ว ต่ำ)',null],
+                    [1,'คำอ่าน "สะ-หลวย" เขียนเป็นคำได้ว่าอย่างไร?',['สลวย','สะหลวย','สหลวย','สสวย'],0,'สลวย อ่านว่า สะ-หลวย (ส สูง นำ ล ต่ำ)',null],
+                    [1,'คำอ่าน "อะ-หร่าม" เขียนเป็นคำได้ว่าอย่างไร?',['อร่าม','อะหร่าม','อหร่าม','อราม'],0,'อร่าม อ่านว่า อะ-หร่าม (อ กลาง นำ ร ต่ำ)',null],
+                    [1,'คำอ่าน "ถะ-หวาย" เขียนเป็นคำได้ว่าอย่างไร?',['ถวาย','ถะหวาย','ถหวาย','ถว้าย'],0,'ถวาย อ่านว่า ถะ-หวาย (ถ สูง นำ ว ต่ำ)',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ย" ทั้งหมด?',['หยอด หยิบ หยุด','หญิง ใหญ่ หญ้า','หรูหรา หรือ เหรียญ','แหวน หวี หวาน'],0,'หยอด หยิบ หยุด ล้วนมี ห นำ ย',null],
+                    [1,'ข้อใดไม่มีคำอักษรนำเลย?',['กรอบ คราบ กลิ่น','ฉลาด ผนัง สวัสดี','ขนม ขยะ ผู้ใหญ่','หนูนา เหงื่อ สลบ'],0,'กรอบ คราบ กลิ่น เป็นคำควบกล้ำแท้ทั้งหมด',null],
+                    [1,'คำว่า "ตลับ" อ่านออกเสียงอย่างไร?',['ตะ-หลับ','ตะ-ลับ','ตา-ลับ','ตลับ'],0,'ตลับ อ่านว่า ตะ-หลับ (ต กลาง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "สลัด" อ่านออกเสียงอย่างไร?',['สะ-หลัด','สะ-ลัด','สา-ลัด','สะ-หลาด'],0,'สลัด อ่านว่า สะ-หลัด (ส สูง นำ ล ต่ำ)',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ม" ทั้งหมด?',['หมี หมอ หมวก หมึก','หนอน หน้า หนู หนี','หยอด หยิบ หยุด หยาบ','เหลา เหลว ไหล หลอก'],0,'หมี หมอ หมวก หมึก ล้วนมี ห นำ ม',null],
+                    [2,'"ที่นี่มีอากาศ ___ มากกว่าในเมือง ช่างน่าอยู่จริง" ควรเติมคำใด?',['บริสุทธิ์','บริบูรณ์','สมบูรณ์','บริโภค'],0,'อากาศบริสุทธิ์ (ธิ์) = อากาศสะอาดสดชื่น',null],
+                    [2,'คำว่า "ทรัพย์" มีความหมายตรงกับข้อใด?',['เงินตรา สมบัติพัสถาน','เครื่องมือ เครื่องใช้','ชื่อธงชาติไทย','เชื้อสาย'],0,'ทรัพย์ (ย์) หมายถึง เงินตรา สมบัติพัสถาน',null],
+                    [2,'คำว่า "ประสงค์" มีความหมายตรงกับข้อใด?',['ต้องการ อยากได้ มุ่งหมาย','เชื้อสาย','เครื่องมือ เครื่องใช้','ทดลองให้เห็นจริง'],0,'ประสงค์ (ค์) หมายถึง ต้องการ อยากได้ มุ่งหมาย',null],
+                    [2,'คำว่า "อุปกรณ์" มีความหมายตรงกับข้อใด?',['เครื่องมือ เครื่องใช้','เงินตรา สมบัติพัสถาน','ชื่อธงชาติไทย','เชื้อสาย'],0,'อุปกรณ์ (ณ์) หมายถึง เครื่องมือ เครื่องใช้',null],
+                    [2,'คำว่า "ไตรรงค์" มีความหมายตรงกับข้อใด?',['ชื่อธงชาติไทย','เชื้อสาย','ต้องการ อยากได้','เครื่องมือ เครื่องใช้'],0,'ไตรรงค์ (ค์) หมายถึง ชื่อธงชาติไทย (3 สี)',null],
+                    [2,'คำว่า "เผ่าพันธุ์" มีความหมายตรงกับข้อใด?',['เชื้อสาย','ชื่อธงชาติไทย','เงินตรา สมบัติ','เครื่องมือ เครื่องใช้'],0,'เผ่าพันธุ์ (ธุ์ มีสระอุ) หมายถึง เชื้อสาย',null],
+                    [2,'คำว่า "นิรันดร์" อ่านออกเสียงอย่างไร?',['นิ-รัน','นิ-รัน-ดะ','นิ-รัน-ดอน','นิ-รัน-ดระ'],0,'นิรันดร์ มี ดร์ (2 ตัว) อ่านว่า นิ-รัน',null],
+                    [2,'คำว่า "สายสิญจน์" อ่านออกเสียงอย่างไร?',['สาย-สิน','สาย-สิน-จะ','สาย-สิน-จอน','สาย-สิ-นะ'],0,'สายสิญจน์ มี จน์ (2 ตัว) อ่านว่า สาย-สิน',null],
+                    [2,'คำว่า "เจดีย์" อ่านออกเสียงอย่างไร?',['เจ-ดี','เจ-ดี-ยะ','เจด-ดี','เจ-ดีย์'],0,'เจดีย์ มี ย การันต์ (ย์) อ่านว่า เจ-ดี',null]
+                ]
+            },
+            {
+                id: 5, title: 'ชุดที่ 5: เช้าวันอาทิตย์ & แยกหมวดคำ', icon: '☀️', color: 'from-purple-500 to-indigo-500', passageLabel: 'เช้าวันอาทิตย์ที่สดใส',
+                qs: [
+                    [0,'จากเนื้อเรื่อง คุณครูและอาจารย์สอนให้ลูกศิษย์มีคุณธรรมข้อใด?',['ซื่อสัตย์ ขยัน และมัธยัสถ์','เกียจคร้านและฟุ่มเฟือย','ชอบเล่นเกมตลอดวัน','ไม่ยอมแบ่งปันเพื่อน'],0,'ในเนื้อเรื่องกล่าวว่าสอนให้มีความซื่อสัตย์ ขยัน และมัธยัสถ์ (ประหยัด)','sunday'],
+                    [0,'จากเนื้อเรื่อง ข้อใดเป็นคำที่มีตัวการันต์ในเรื่องทั้งหมด?',['อาทิตย์ บริสุทธิ์ อาจารย์ ลูกศิษย์','เช้านี้ อากาศ สดชื่น จริง','คุณครู มักสอน ขยัน อนาคต','รู้จัก ประหยัด อดออม เพื่อ'],0,'อาทิตย์ (ย์) บริสุทธิ์ (ธิ์) อาจารย์ (ย์) ลูกศิษย์ (ย์) ล้วนมีตัวการันต์','sunday'],
+                    [1,'คำว่า "สลึง" อ่านออกเสียงอย่างไร?',['สะ-หลึง','สะ-ลึง','สา-ลึง','สะ-หลิง'],0,'สลึง อ่านว่า สะ-หลึง (ส สูง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "ฝรั่ง" อ่านออกเสียงอย่างไร?',['ฝะ-หรั่ง','ฝะ-รั่ง','ฝา-หรั่ง','ฝะ-หลั่ง'],0,'ฝรั่ง อ่านว่า ฝะ-หรั่ง (ฝ สูง นำ ร ต่ำ)',null],
+                    [1,'คำว่า "ถลอก" อ่านออกเสียงอย่างไร?',['ถะ-หลอก','ถะ-ลอก','ถา-ลอก','ถะ-หรอก'],0,'ถลอก อ่านว่า ถะ-หลอก (ถ สูง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "ฉลอง" อ่านออกเสียงอย่างไร?',['ฉะ-หลอง','ฉะ-ลอง','ฉา-ลอง','ฉะ-หรอง'],0,'ฉลอง อ่านว่า ฉะ-หลอง (ฉ สูง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "ปลัด" อ่านออกเสียงอย่างไร?',['ปะ-หลัด','ปะ-ลัด','ปา-ลัด','ปะ-หรัด'],0,'ปลัด อ่านว่า ปะ-หลัด (ป กลาง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "ตลอด" อ่านออกเสียงอย่างไร?',['ตะ-หลอด','ตะ-ลอด','ตา-ลอด','ตะ-หรอด'],0,'ตลอด อ่านว่า ตะ-หลอด (ต กลาง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "อร่อย" อ่านออกเสียงอย่างไร?',['อะ-หร่อย','อะ-รอย','อา-หร่อย','อะ-หล่อย'],0,'อร่อย อ่านว่า อะ-หร่อย (อ กลาง นำ ร ต่ำ)',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ญ" ทั้งหมด?',['หญิง ใหญ่ หญ้า','หมี หมอ หมวก','หนอน หน้า หนู','หยอด หยิบ หยุด'],0,'หญิง ใหญ่ หญ้า ล้วนมี ห นำ ญ',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ว" ทั้งหมด?',['แหวน หวี หวาน ไหว้','หรูหรา หรือ เหรียญ','หงาย เหงา แหงน','เหลา เหลว ไหล'],0,'แหวน หวี หวาน ไหว้ ล้วนมี ห นำ ว',null],
+                    [2,'คำว่า "มัธยัสถ์" อ่านออกเสียงอย่างไร?',['มัด-ทะ-ยัด','มัด-ยัด','มัด-ทะ-ยัด-ถะ','มะ-ยัด'],0,'มัธยัสถ์ มี ถ การันต์ (ถ์) อ่านว่า มัด-ทะ-ยัด แปลว่า ประหยัด',null],
+                    [2,'คำว่า "ลูกศิษย์" อ่านออกเสียงอย่างไร?',['ลูก-สิด','ลูก-สิด-ยะ','ลูก-สิ-ยะ','ลูก-สะ-ยิด'],0,'ลูกศิษย์ มี ย การันต์ (ย์) อ่านว่า ลูก-สิด',null],
+                    [2,'คำว่า "อาจารย์" มีตัวการันต์คือตัวใด?',['ย์','ร์','ต์','ณ์'],0,'อาจารย์ มี ย การันต์ (ย์) อ่านว่า อา-จาน',null],
+                    [2,'คำว่า "ซื่อสัตย์" มีตัวการันต์คือตัวใด?',['ย์','ว์','ต์','น์'],0,'ซื่อสัตย์ มี ย การันต์ (ย์) ส่วน สัตว์ป่า ใช้ ว การันต์ (ว์)',null],
+                    [2,'คำว่า "วันศุกร์" อ่านออกเสียงอย่างไร?',['วัน-สุก','วัน-สุก-กะ','วัน-สุก-ระ','วัน-สุก-กอน'],0,'วันศุกร์ มี ร การันต์ (ร์) อ่านว่า วัน-สุก',null],
+                    [2,'คำว่า "ราชสีห์" อ่านออกเสียงอย่างไร?',['ราด-ชะ-สี','ราด-สี','ราด-ชะ-สี-หะ','ราด-สะ-สี'],0,'ราชสีห์ มี ห การันต์ (ห์) อ่านว่า ราด-ชะ-สี',null],
+                    [2,'คำใดมีตัวการันต์เป็นพยัญชนะและสระเหมือนคำว่า "เปรมปรีดิ์"?',['ศักดิ์สิทธิ์','รถยนต์','พระอินทร์','กอล์ฟ'],0,'เปรมปรีดิ์ (ดิ์) และ ศักดิ์สิทธิ์ (ดิ์ ธิ์) ล้วนเป็นพยัญชนะ+สระ',null],
+                    [2,'คำว่า "พระพักตร์" มีตัวการันต์กี่ตัว และคือตัวใด?',['2 ตัว คือ ตร์','1 ตัว คือ ร์','2 ตัว คือ กต์','3 ตัว คือ กตร์'],0,'พระพักตร์ มี ตร์ (2 ตัว) อ่านว่า พระ-พัก',null],
+                    [2,'คำว่า "จังหวัดสุรินทร์" มีตัวการันต์คือตัวใด?',['ทร์','ร์','นทร์','ต์'],0,'สุรินทร์ มี ทร์ (2 ตัว) อ่านว่า สุ-ริน',null]
+                ]
+            },
+            {
+                id: 6, title: 'ชุดที่ 6: ค่ายลูกเสือ & ตัวการันต์กลางคำ', icon: '⛺', color: 'from-cyan-500 to-sky-500', passageLabel: 'ค่ายลูกเสือและงานคอนเสิร์ต',
+                qs: [
+                    [0,'จากเนื้อเรื่อง ลูกเสือและเนตรนารีช่วยกันทำกิจกรรมอะไรในวันเสาร์?',['กางเต็นท์พักแรมในค่ายลูกเสือ','ไปดูภาพยนตร์ที่ห้องสมุด','ไปซื้อปลาทูที่ตลาด','ปลูกดอกหงอนไก่หลังบ้าน'],0,'ในเนื้อเรื่องกล่าวว่าช่วยกันกางเต็นท์พักแรมในค่ายลูกเสือ','scout'],
+                    [0,'จากเนื้อเรื่อง ถ้าน้องมีเงิน 15 บาท ซื้อนมกล่องราคา 12 บาท 50 สตางค์ จะได้เงินทอนหรือไม่?',['ได้เงินทอน 2 บาท 50 สตางค์','ไม่ได้เงินทอนเพราะเงินพอดี','ซื้อไม่ได้เพราะเงินไม่พอ','ได้เงินทอน 5 บาท'],0,'15 บาท ลบ 12 บาท 50 สตางค์ เหลือเงินทอน 2 บาท 50 สตางค์','scout'],
+                    [1,'ข้อใดเป็นคำที่มี "อักษรกลางนำอักษรต่ำ" ทั้งหมด?',['กนก ตลิ่ง ตวาด','ขนม ถนน ฉลาม','สวัสดี สง่า สนุก','หงาย หนอน หมี'],0,'ก ต เป็นอักษรกลาง นำ น ล ว (อักษรต่ำ)',null],
+                    [1,'ข้อใดเป็นคำที่มี "อักษรสูงนำอักษรต่ำ" ทั้งหมด?',['เฉลิม ถล่ม สมาน','จมูก จรวด ปลัด','ตลาด ตลก อร่อย','อย่า อยู่ อย่าง'],0,'ฉ ถ ส เป็นอักษรสูง นำ ล ม (อักษรต่ำ)',null],
+                    [1,'คำว่า "ไถล" อ่านออกเสียงอย่างไร?',['ถะ-ไหล','ถะ-ไล','ไถ-ละ','ถะ-หลัย'],0,'ไถล อ่านว่า ถะ-ไหล (ถ สูง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "ผงก" อ่านออกเสียงอย่างไร?',['ผะ-หงก','ผะ-งก','ผอ-งก','ผะ-หนก'],0,'ผงก อ่านว่า ผะ-หงก (ผ สูง นำ ง ต่ำ)',null],
+                    [1,'คำว่า "ผงะ" อ่านออกเสียงอย่างไร?',['ผะ-หงะ','ผะ-งะ','ผา-งะ','ผะ-หนะ'],0,'ผงะ อ่านว่า ผะ-หงะ (ผ สูง นำ ง ต่ำ)',null],
+                    [1,'คำว่า "อนาถ" อ่านออกเสียงอย่างไร?',['อะ-หนาด','อะ-นาด','อา-นาด','อะ-หนัด'],0,'อนาถ อ่านว่า อะ-หนาด (อ กลาง นำ น ต่ำ)',null],
+                    [1,'ข้อใดไม่ใช่คำอักษรนำ?',['ลำบาก','ขโมย','ผนัง','สวัสดี'],0,'ลำบาก ไม่มีพยัญชนะต้น 2 ตัวเรียงกัน จึงไม่ใช่อักษรนำ',null],
+                    [1,'ข้อใดไม่ใช่คำอักษรนำ?',['ทิศทาง','ผู้ใหญ่','เหงื่อ','สลบ'],0,'ทิศทาง ไม่มีพยัญชนะต้น 2 ตัวเรียงกัน',null],
+                    [1,'คำว่า "ข้าวหลาม" พยางค์ใดเป็นคำอักษรนำ?',['หลาม','ข้าว','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'หลาม มี ห นำ ล ออกเสียง 1 พยางค์',null],
+                    [2,'"แดนตั้งใจ ___ ของชิ้นนี้เป็นพิเศษ" ควรเติมคำใด?',['ประดิษฐ์','เชียร์','เต็นท์','สตางค์'],0,'ประดิษฐ์ (ฐ์) หมายถึง คิดทำขึ้น จัดทำขึ้น',null],
+                    [2,'"กอง ___ โรงเรียนนั้นคึกคักมาก" ควรเติมคำใด?',['เชียร์','เต็นท์','คอนเสิร์ต','สตางค์'],0,'เชียร์ มี ร การันต์ (ร์)',null],
+                    [2,'ข้อใดเป็นคำที่มีตัวการันต์อยู่กลางคำทั้งหมด?',['ชอล์ก การ์ตูน กีตาร์','สตางค์ สงฆ์ เทศน์','สัตว์ ยักษ์ ศูนย์','ดวงจันทร์ พระอินทร์'],0,'ชอล์ก (ล์) การ์ตูน (ร์) กีตาร์ (ร์) มีตัวการันต์อยู่กลางคำ',null],
+                    [2,'คำว่า "เกียร์รถ" มีตัวการันต์อยู่ที่ตำแหน่งใด?',['กลางคำ','ท้ายคำ','ต้นคำ','ไม่มีตัวการันต์'],0,'เกียร์รถ มี ร์ อยู่กลางคำ',null],
+                    [2,'คำว่า "สีโปสเตอร์" มีตัวการันต์คือตัวใด?',['ร์','ต์','ตร์','สตร์'],0,'สีโปสเตอร์ มี ร การันต์ (ร์) อยู่ท้ายคำ',null],
+                    [2,'คำว่า "เยาว์วัย" อ่านออกเสียงอย่างไร?',['เยา-ไว','เยา-วะ-ไว','เยาว์-ไว','เยา-วัน'],0,'เยาว์วัย มี ว การันต์ (ว์) อ่านว่า เยา-ไว',null],
+                    [2,'คำว่า "ไปรษณีย์" อ่านออกเสียงอย่างไร?',['ไปร-สะ-นี','ไปร-สะ-นี-ยะ','ไป-นี','ไปร-นี'],0,'ไปรษณีย์ มี ย การันต์ (ย์) อ่านว่า ไปร-สะ-นี',null],
+                    [2,'คำว่า "กุมภาพันธ์" อ่านออกเสียงอย่างไร?',['กุม-พา-พัน','กุม-พา-พัน-ทะ','กุม-พัน','กุม-พา-พัด'],0,'กุมภาพันธ์ มี ธ การันต์ (ธ์) อ่านว่า กุม-พา-พัน',null],
+                    [2,'คำว่า "ดาวฤกษ์" อ่านออกเสียงอย่างไร?',['ดาว-เริก','ดาว-รึก','ดาว-เริก-สะ','ดาว-ริก'],0,'ดาวฤกษ์ มี ษ การันต์ (ษ์) อ่านว่า ดาว-เริก',null]
+                ]
+            },
+            {
+                id: 7, title: 'ชุดที่ 7: ห้องสมุดวันหยุด & การันต์ 2 ตัว', icon: '📚', color: 'from-fuchsia-500 to-purple-500', passageLabel: 'ห้องสมุดวันหยุด',
+                qs: [
+                    [0,'จากเนื้อเรื่อง น้ำใสอ่านการ์ตูนเกี่ยวกับเรื่องใดที่ห้องสมุด?',['ไดโนเสาร์','ปลาทะเล','ค่ายลูกเสือ','สวนหลังบ้าน'],0,'ในเนื้อเรื่องระบุว่า "อ่านหนังสือพิมพ์และการ์ตูนเกี่ยวกับไดโนเสาร์"','library'],
+                    [0,'จากเนื้อเรื่อง หนังสือที่น้ำใสยืมกลับไปอ่านที่บ้านมีคำตัวการันต์ลงท้ายด้วยตัวใดเหมือนกันทุกเล่ม?',['ตร์ (วิทยาศาสตร์ คณิตศาสตร์ ดาราศาสตร์ ประวัติศาสตร์)','ย์ (หนังสือพิมพ์)','ร์ (ไดโนเสาร์)','ห์ (สัปดาห์)'],0,'คำว่า -ศาสตร์ ทุกคำลงท้ายด้วย ตร์ (2 ตัว) เหมือนกันหมด!','library'],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ น" ทั้งหมด?',['เหนื่อย หนีบ หนูนา หนวกหู','หงาย เหงา แหงน หงอก','หมี หมอ หมวก หมาย','หยอด หยิบ หยุด หยาบ'],0,'เหนื่อย หนีบ หนูนา หนวกหู ล้วนมี ห นำ น',null],
+                    [1,'ข้อใดเป็นคำที่มี "ห นำ ร" ทั้งหมด?',['หรูหรา หรือ เหรียญ หรอก','เหลา เหลว ไหล หลอก','แหวน หวี หวาน ไหว้','หญิง ใหญ่ หญ้า'],0,'หรูหรา หรือ เหรียญ หรอก ล้วนมี ห นำ ร',null],
+                    [1,'คำว่า "หนูหริ่ง" มีอักษรนำกี่พยางค์?',['2 พยางค์ (ห นำ น และ ห นำ ร)','1 พยางค์ (เฉพาะ หนู)','1 พยางค์ (เฉพาะ หริ่ง)','ไม่มีอักษรนำ'],0,'หนู (ห นำ น) + หริ่ง (ห นำ ร) เป็นอักษรนำทั้ง 2 พยางค์',null],
+                    [1,'คำว่า "เหลวไหล" มีอักษรนำลักษณะใด?',['ห นำ ล ทั้งสองพยางค์','ห นำ ว และ ห นำ ล','อักษรสูงนำอักษรต่ำ 2 พยางค์','อ นำ ย'],0,'เหลว (ห นำ ล) + ไหล (ห นำ ล) ใช้ ไ ไม้มลาย',null],
+                    [1,'คำว่า "สลบไสล" อ่านออกเสียงอย่างไร?',['สะ-หลบ-สะ-ไหล','สะ-ลบ-สะ-ไล','สะ-หลบ-ไส-ละ','สะ-หลบ-ไหล'],0,'สลบ (สะ-หลบ) + ไสล (สะ-ไหล) เป็นอักษรสูงนำอักษรต่ำทั้งคู่',null],
+                    [1,'คำว่า "ผลผลิต" พยางค์ใดเป็นคำอักษรนำ?',['ผลิต (ผะ-หลิด)','ผล (ผน)','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'ผลิต อ่านว่า ผะ-หลิด (ผ สูง นำ ล ต่ำ)',null],
+                    [1,'คำว่า "สังขยา" อ่านออกเสียงอย่างไร?',['สัง-ขะ-หยา','สัง-ขะ-ยา','สัง-ยา','สะ-ขะ-หยา'],0,'ขยา เป็นอักษรสูงนำอักษรต่ำ อ่านว่า สัง-ขะ-หยา',null],
+                    [1,'คำว่า "สถิต" อ่านออกเสียงอย่างไร?',['สะ-ถิด','สะ-ทิด','สถิด','สะ-ถิด-ตะ'],0,'สถิต อ่านว่า สะ-ถิด',null],
+                    [1,'ข้อใดไม่ใช่คำอักษรนำ?',['ผึ้ง ผอม เสื่อ','ขยะ ฉลาด สลบ','ผนัง ขนม ผู้ใหญ่','หนี หนูนา เหงื่อ'],0,'ผึ้ง ผอม เสื่อ มีพยัญชนะต้นตัวเดียว ไม่ใช่อักษรนำ',null],
+                    [2,'คำว่า "หนังสือพิมพ์" อ่านออกเสียงอย่างไร?',['หนัง-สือ-พิม','หนัง-สือ-พิม-พะ','หนัง-สือ-พิน','หนาง-สือ-พิม'],0,'หนังสือพิมพ์ มี พ การันต์ (พ์) อ่านว่า หนัง-สือ-พิม',null],
+                    [2,'คำว่า "ไดโนเสาร์" อ่านออกเสียงอย่างไร?',['ได-โน-เสา','ได-โน-เสา-ระ','ได-โน-สาน','ได-โน-เสา-วะ'],0,'ไดโนเสาร์ มี ร การันต์ (ร์) อ่านว่า ได-โน-เสา',null],
+                    [2,'คำว่า "ประวัติศาสตร์" อ่านออกเสียงอย่างไร?',['ประ-หวัด-ติ-สาด','ประ-หวัด-สาด','ประ-วัด-ติ-สาด-ตระ','ปะ-หวัด-สาด'],0,'ประวัติศาสตร์ มี ตร์ (2 ตัว) อ่านว่า ประ-หวัด-ติ-สาด',null],
+                    [2,'ข้อใดเป็นคำที่มีตัวการันต์ 2 ตัวทั้งหมด?',['คณิตศาสตร์ ดาราศาสตร์ อัฒจันทร์','วันศุกร์ อารมณ์ สัมพันธ์','บริสุทธิ์ ศักดิ์ศรี สัมฤทธิ์','สัตว์ ยักษ์ ศูนย์'],0,'คณิตศาสตร์ (ตร์) ดาราศาสตร์ (ตร์) อัฒจันทร์ (ทร์) มี 2 ตัวทุกคำ',null],
+                    [2,'คำว่า "เทพารักษ์" อ่านออกเสียงอย่างไร?',['เท-พา-รัก','เทบ-พา-รัก','เท-พา-รัก-สะ','เท-รัก'],0,'เทพารักษ์ มี ษ การันต์ (ษ์) อ่านว่า เท-พา-รัก',null],
+                    [2,'คำว่า "กฎเกณฑ์" อ่านออกเสียงอย่างไร?',['กด-เกน','กด-เกน-ทะ','กะ-เกน','กด-กะ-เกน'],0,'กฎเกณฑ์ มี ฑ การันต์ (ฑ์) อ่านว่า กด-เกน',null],
+                    [2,'คำว่า "ผลลัพธ์" อ่านออกเสียงอย่างไร?',['ผน-ลับ','ผน-ลับ-พะ','ผะ-ลับ','ผน-ลัด'],0,'ผลลัพธ์ มี ธ การันต์ (ธ์) อ่านว่า ผน-ลับ',null],
+                    [2,'คำว่า "โทษทัณฑ์" อ่านออกเสียงอย่างไร?',['โทด-ทัน','โทด-ทัน-ทะ','โทด-สะ-ทัน','โทด-ทัด'],0,'โทษทัณฑ์ มี ฑ การันต์ (ฑ์) อ่านว่า โทด-ทัน',null],
+                    [2,'คำว่า "กัณฑ์เทศน์" อ่านออกเสียงอย่างไร?',['กัน-เทด','กัน-ทะ-เทด','กัน-เทด-นะ','กัด-เทด'],0,'กัณฑ์ (ฑ์) + เทศน์ (น์) อ่านว่า กัน-เทด',null]
+                ]
+            },
+            {
+                id: 8, title: 'ชุดที่ 8: ฉลากยา & สนามเด็กเล่น', icon: '🩺', color: 'from-teal-500 to-emerald-500', passageLabel: 'คุณพ่อกับฉลากยาและสนามเด็กเล่น',
+                qs: [
+                    [0,'จากเนื้อเรื่อง เหตุใดพ่อจึงอ่านฉลากยาที่ขวดอย่างละเอียดก่อนให้น้องกินยา?',['เพื่อให้ใช้ยาได้ถูกต้องและปลอดภัย','เพื่อดูว่าขวดยาสวยหรือไม่','เพื่อเก็บขวดยาไว้เล่น','เพื่อดูราคาของยาเท่านั้น'],0,'การอ่านฉลากยาก่อนใช้ช่วยให้รู้วิธีใช้และปริมาณยาที่ปลอดภัย','medic'],
+                    [0,'จากเนื้อเรื่อง เมื่อน้องหายดีแล้ว พ่อพาน้องไปทำกิจกรรมอะไร?',['เล่นที่สนามเด็กเล่นและพับจรวดกระดาษพุ่งแข่งกัน','ไปห้องสมุดยืมหนังสือ','ไปซื้อขนุนที่ตลาด','ไปกางเต็นท์ในค่ายลูกเสือ'],0,'ในเนื้อเรื่องระบุว่าพ่อพามาเล่นที่สนามเด็กเล่นและพับจรวดกระดาษพุ่งแข่งกัน','medic'],
+                    [1,'คำว่า "ผู้หญิง" และ "ผู้ใหญ่" มีอักษรนำลักษณะเดียวกันคือข้อใด?',['ห นำ ญ','ห นำ ย','ห นำ น','อ นำ ย'],0,'หญิง และ ใหญ่ ล้วนมี ห นำ ญ',null],
+                    [1,'คำว่า "นกหวีด" มีอักษรนำลักษณะใด?',['ห นำ ว','ห นำ ร','ห นำ ล','ห นำ ย'],0,'หวีด มี ห นำ ว ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "จิกหมอน" และ "ไฟไหม้" มีอักษรนำลักษณะเดียวกันคือข้อใด?',['ห นำ ม','ห นำ น','ห นำ ง','ห นำ ล'],0,'หมอน และ ไหม้ ล้วนมี ห นำ ม',null],
+                    [1,'คำว่า "โหลแก้ว" และ "นอนหลับ" มีอักษรนำลักษณะเดียวกันคือข้อใด?',['ห นำ ล','ห นำ ว','ห นำ ร','ห นำ น'],0,'โหล และ หลับ ล้วนมี ห นำ ล',null],
+                    [1,'คำว่า "สวิง" อ่านออกเสียงอย่างไร?',['สะ-หวิง','สะ-วิง','สา-วิง','สวิง'],0,'สวิง อ่านว่า สะ-หวิง (ส สูง นำ ว ต่ำ)',null],
+                    [1,'คำว่า "สนับสนุน" อ่านออกเสียงอย่างไร?',['สะ-หนับ-สะ-หนุน','สะ-นับ-สะ-นุน','สนับ-สนุน','สะ-หนับ-นุน'],0,'สนับสนุน เป็นอักษรสูงนำอักษรต่ำทั้ง 2 คำ',null],
+                    [1,'คำว่า "สุจริต" อ่านออกเสียงอย่างไร?',['สุด-จะ-หริด','สุ-จะ-ริด','สุด-จา-ริด','สุ-จะ-หริด-ตะ'],0,'จริต (จะ-หริด) เป็นอักษรกลางนำอักษรต่ำ อ่านว่า สุด-จะ-หริด',null],
+                    [1,'คำว่า "สนามเด็กเล่น" คำใดเป็นคำอักษรนำ?',['สนาม','เด็ก','เล่น','เด็ก และ เล่น'],0,'สนาม (สะ-หนาม) เป็นอักษรนำ 2 พยางค์',null],
+                    [1,'ข้อใดมีคำ "อ นำ ย" อยู่ในประโยค?',['ฉันอยากไปเที่ยวตลาดกับแม่','น้องนอนหลับบนเตียง','พี่ใส่หมวกสีแดง','ปลาว่ายน้ำในคลอง'],0,'คำว่า "อยาก" เป็น 1 ใน 4 คำของ อ นำ ย (อย่า อยู่ อย่าง อยาก)',null],
+                    [2,'คำว่า "วรรณยุกต์" อ่านออกเสียงอย่างไร?',['วัน-นะ-ยุก','วัน-ยุก','วัน-นะ-ยุก-ตะ','วะ-นะ-ยุก'],0,'วรรณยุกต์ มี ต การันต์ (ต์) อ่านว่า วัน-นะ-ยุก',null],
+                    [2,'คำว่า "ปูนซีเมนต์" อ่านออกเสียงอย่างไร?',['ปูน-ซี-เมน','ปูน-ซี-เมน-ตะ','ปูน-ซี-เมด','ปูน-สะ-เมน'],0,'ปูนซีเมนต์ มี ต การันต์ (ต์) อ่านว่า ปูน-ซี-เมน',null],
+                    [2,'คำใดสะกดถูกต้อง?',['ขยายพันธุ์','ขยายพันธ์','ขยายพันท์','ขยายพันต์'],0,'ขยายพันธุ์ ใช้ ธุ์ (มีสระอุ) จำว่า พืช/สัตว์ มีอุ',null],
+                    [2,'คำใดสะกดถูกต้อง?',['สัมฤทธิ์','สัมฤทธิ','สัมฤทธ์','สัมริดธิ์'],0,'สัมฤทธิ์ ใช้ ธิ์ (พยัญชนะ+สระ) อ่านว่า สำ-ริด',null],
+                    [2,'คำว่า "ทุกข์ใจ" มีตัวการันต์คือตัวใด?',['ข์','ก์','ค์','ฆ์'],0,'ทุกข์ใจ มี ข การันต์ (ข์) อ่านว่า ทุก-ใจ',null],
+                    [2,'คำว่า "อารมณ์" มีตัวการันต์คือตัวใด?',['ณ์','น์','ต์','ย์'],0,'อารมณ์ มี ณ การันต์ (ณ์) อ่านว่า อา-รม',null],
+                    [2,'คำว่า "วันเสาร์" มีตัวการันต์คือตัวใด?',['ร์','ล์','ต์','ย์'],0,'วันเสาร์ มี ร การันต์ (ร์) อ่านว่า วัน-เสา',null],
+                    [2,'คำว่า "เล่ห์กล" มีตัวการันต์คือตัวใด?',['ห์','ย์','ร์','ต์'],0,'เล่ห์กล มี ห การันต์ (ห์) อ่านว่า เล่-กน',null],
+                    [2,'คำว่า "สมบูรณ์" อ่านออกเสียงอย่างไร?',['สม-บูน','สม-บูน-นะ','สะ-บูน','สม-บู-ระ'],0,'สมบูรณ์ มี ณ การันต์ (ณ์) อ่านว่า สม-บูน',null]
+                ]
+            },
+            {
+                id: 9, title: 'ชุดที่ 9: สวนหลังบ้าน & นิทานรามเกียรติ์', icon: '🌙', color: 'from-orange-500 to-red-500', passageLabel: 'สวนหลังบ้านและนิทานก่อนนอน',
+                qs: [
+                    [0,'จากเนื้อเรื่อง ในสวนหลังบ้านมีพืชและแมลงชนิดใดบ้าง?',['กะหล่ำปลี ดอกหงอนไก่ เถาวัลย์ และจิ้งหรีด','ขนุน องุ่น ฝรั่ง และปลาสวาย','ต้นมะม่วง และผีเสื้อ','กุหลาบ และปลากัด'],0,'ในเนื้อเรื่องมี กะหล่ำปลี ดอกหงอนไก่ เถาวัลย์ และจิ้งหรีด','garden'],
+                    [0,'จากเนื้อเรื่อง ตอนค่ำคุณยายเล่านิทานเรื่องใดให้ฟังใต้แสงดวงจันทร์?',['รามเกียรติ์','ปลาในทะเล','ค่ายลูกเสือ','ห้องสมุดวันหยุด'],0,'คุณยายเล่าเรื่องรามเกียรติ์ที่มีพระอินทร์ พระลักษมณ์ และทศกัณฐ์','garden'],
+                    [1,'คำว่า "กะหล่ำปลี" พยางค์ใดเป็นคำอักษรนำ?',['หล่ำ','กะ','ปลี','กะ และ ปลี'],0,'หล่ำ เป็น ห นำ ล (ส่วน ปลี เป็นคำควบกล้ำ)',null],
+                    [1,'คำว่า "ดอกหงอนไก่" พยางค์ใดเป็นคำอักษรนำ?',['หงอน','ดอก','ไก่','ดอก และ ไก่'],0,'หงอน เป็น ห นำ ง ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "จิ้งหรีด" พยางค์ใดเป็นคำอักษรนำ?',['หรีด','จิ้ง','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'หรีด เป็น ห นำ ร ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "ผนัง" อ่านออกเสียงอย่างไร?',['ผะ-หนัง','ผะ-นัง','ผา-นัง','ผนัง'],0,'ผนัง เป็นอักษรสูงนำอักษรต่ำ อ่านว่า ผะ-หนัง',null],
+                    [1,'คำว่า "สว่าง" อ่านออกเสียงอย่างไร?',['สะ-หว่าง','สะ-ว่าง','สา-ว่าง','สว่าง'],0,'สว่าง อ่านว่า สะ-หว่าง (ส สูง นำ ว ต่ำ)',null],
+                    [1,'คำว่า "สงบ" อ่านออกเสียงอย่างไร?',['สะ-หงบ','สะ-งบ','สา-งบ','สงบ'],0,'สงบ อ่านว่า สะ-หงบ (ส สูง นำ ง ต่ำ)',null],
+                    [1,'คำว่า "ขนาด" และ "ฉลาด" เป็นอักษรนำลักษณะใด?',['อักษรสูงนำอักษรต่ำ','อักษรกลางนำอักษรต่ำ','ห นำ ออกเสียง 1 พยางค์','อ นำ ย'],0,'ข และ ฉ เป็นอักษรสูง นำ น ล (อักษรต่ำ)',null],
+                    [1,'คำว่า "หยากไย่" หมายถึงสิ่งใด?',['ใยแมงมุมที่มีฝุ่นจับตามมุมบ้าน','ขนมหวานสีเหลือง','ปลาทะเลชนิดหนึ่ง','เครื่องมือวัดไข้'],0,'หยากไย่ (หย + ไ) คือ ใยแมงมุมที่มีฝุ่นจับ',null],
+                    [1,'คำว่า "ปลูกองุ่น" พยางค์ใดเป็นคำอักษรนำ?',['องุ่น','ปลูก','ทั้งสองคำ','ไม่มีคำอักษรนำ'],0,'องุ่น (อะ-หงุ่น) เป็นอักษรนำ ส่วน ปลูก เป็นคำควบกล้ำ',null],
+                    [2,'คำว่า "เถาวัลย์" อ่านออกเสียงอย่างไร?',['เถา-วัน','เถา-วัน-ยะ','เถา-วัด','ถาว-วัน'],0,'เถาวัลย์ มี ย การันต์ (ย์) อ่านว่า เถา-วัน',null],
+                    [2,'คำว่า "รามเกียรติ์" อ่านออกเสียงอย่างไร?',['ราม-มะ-เกียน','ราม-เกียด','ราม-มะ-เกียด-ติ','ราม-เกียน-ติ'],0,'รามเกียรติ์ มี ติ์ (พยัญชนะ+สระ) อ่านว่า ราม-มะ-เกียน',null],
+                    [2,'คำว่า "พระลักษมณ์" อ่านออกเสียงอย่างไร?',['พระ-ลัก','พระ-ลัก-สะ-มะ','พระ-ลัก-มอน','พระ-ลัก-สะ'],0,'พระลักษมณ์ มี มณ์ (2 ตัว) อ่านว่า พระ-ลัก',null],
+                    [2,'คำว่า "ทศกัณฐ์" อ่านออกเสียงอย่างไร?',['ทด-สะ-กัน','ทด-กัน','ทด-สะ-กัน-ทะ','ทะ-สะ-กัน'],0,'ทศกัณฐ์ มี ฐ การันต์ (ฐ์) อ่านว่า ทด-สะ-กัน',null],
+                    [2,'คำว่า "ฤทธิ์เดช" มีตัวการันต์ลักษณะใด?',['พยัญชนะและสระ (ธิ์)','พยัญชนะตัวเดียว','พยัญชนะ 2 ตัว','ตัวการันต์กลางคำ'],0,'ฤทธิ์เดช มี ธิ์ (พยัญชนะ ธ + สระอิ) อ่านว่า ริด-เดด',null],
+                    [2,'คำว่า "จันทน์กะพ้อ" มีตัวการันต์คือตัวใด?',['ทน์','น์','นทร์','ต์'],0,'จันทน์กะพ้อ มี ทน์ (2 ตัว) อ่านว่า จัน-กะ-พ้อ',null],
+                    [2,'คำว่า "พระอินทร์" มีตัวการันต์กี่ตัว?',['2 ตัว คือ ทร์','1 ตัว คือ ร์','3 ตัว คือ นทร์','พยัญชนะและสระ'],0,'พระอินทร์ มี ทร์ (2 ตัว) เหมือน รัตนโกสินทร์',null],
+                    [2,'คำใดสะกดถูกต้อง?',['เกณฑ์เฉลี่ย','เกนฑ์เฉลี่ย','เกณท์เฉลี่ย','เกณฑเฉลี่ย'],0,'เกณฑ์เฉลี่ย ใช้ ฑ การันต์ (ฑ์)',null],
+                    [2,'คำว่า "ศักดิ์สิทธิ์" มีตัวการันต์ลักษณะใดทั้ง 2 พยางค์?',['พยัญชนะและสระ (ดิ์ และ ธิ์)','พยัญชนะ 1 ตัว','พยัญชนะ 2 ตัว','ตัวการันต์กลางคำ'],0,'ศักดิ์ (ดิ์) และ สิทธิ์ (ธิ์) ล้วนเป็นพยัญชนะ+สระ',null]
+                ]
+            },
+            {
+                id: 10, title: 'ชุดที่ 10: ตะลุยโจทย์จำลองสอบปลายภาค', icon: '🏆', color: 'from-indigo-500 to-blue-600', passageLabel: 'เรื่อง ปลา & ไปตลาดกับคุณแม่',
+                qs: [
+                    [0,'จากเนื้อเรื่อง "ปลา" ข้อความใดกล่าวไม่ถูกต้อง?',['ปลาดุกเป็นปลาทะเล','ปลาหายใจด้วยเหงือก','ปลาเทวดาเป็นปลาที่เลี้ยงไว้ดูเล่น','ปลาทูเป็นปลาที่รับประทานบ่อย ๆ'],0,'ปลาดุกเป็นปลาน้ำจืด ไม่ใช่ปลาทะเล','fish'],
+                    [0,'จากบทร้อยกรอง "ไปตลาดกับคุณแม่" ผลไม้ที่มีอยู่ในบทกลอนได้แก่อะไรบ้าง?',['องุ่น ฝรั่ง ขนุน','กล้วย ส้ม มะม่วง','ทุเรียน เงาะ มังคุด','แตงโม สับปะรด ฝรั่ง'],0,'ในบทร้อยกรองมีผลไม้ 3 ชนิด คือ องุ่น ฝรั่ง และขนุน','market'],
+                    [1,'ประโยคใดมีคำที่มี "อ นำ ย" มากที่สุด?',['อย่าอยู่อย่างอยาก','ฉันอยากกินขนม','น้องอยู่ที่บ้าน','อย่าเดินออกนอกถนน'],0,'"อย่าอยู่อย่างอยาก" รวมครบทั้ง 4 คำของ อ นำ ย!',null],
+                    [1,'คำว่า "ตลิ่งพัง" คำใดเป็นคำอักษรนำ?',['ตลิ่ง','พัง','ทั้งสองคำ','ไม่มีคำอักษรนำ'],0,'ตลิ่ง (ตะ-หลิ่ง) เป็นอักษรกลางนำอักษรต่ำ',null],
+                    [1,'คำว่า "แถวหน้า" พยางค์ใดเป็นคำอักษรนำ?',['หน้า','แถว','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'หน้า เป็น ห นำ น ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "หงายมือ" พยางค์ใดเป็นคำอักษรนำ?',['หงาย','มือ','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'หงาย เป็น ห นำ ง ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "หญิงชรา" พยางค์ใดเป็นคำอักษรนำ?',['หญิง','ชรา','ทั้งสองคำ','ไม่มีอักษรนำ'],0,'หญิง เป็น ห นำ ญ ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "ใส่หมวก" พยางค์ใดเป็นคำอักษรนำ?',['หมวก','ใส่','ทั้งสองพยางค์','ไม่มีอักษรนำ'],0,'หมวก เป็น ห นำ ม ออกเสียง 1 พยางค์',null],
+                    [1,'คำว่า "ไศล" (สะ-ไหล) เป็นคำอักษรนำลักษณะใด?',['อักษรสูงนำอักษรต่ำ','อักษรกลางนำอักษรต่ำ','ห นำ ออกเสียง 1 พยางค์','อ นำ ย'],0,'ศ เป็นอักษรสูง นำ ล (อักษรต่ำ) อ่านว่า สะ-ไหล',null],
+                    [1,'คำว่า "สง่า" อ่านออกเสียงอย่างไร?',['สะ-หง่า','สะ-ง่า','สา-ง่า','สง่า'],0,'สง่า อ่านว่า สะ-หง่า (ส สูง นำ ง ต่ำ)',null],
+                    [1,'ข้อใดมีคำอักษรนำทั้ง 2 พยางค์?',['หน้าหงิก','ใหญ่โต','โหลแก้ว','แถวหน้า'],0,'หน้า (ห นำ น) + หงิก (ห นำ ง) เป็นอักษรนำทั้ง 2 พยางค์!',null],
+                    [2,'ข้อใดจับคู่คำกับลักษณะตัวการันต์ได้ถูกต้อง?',['รถยนต์ — พยัญชนะ 1 ตัว','ดวงจันทร์ — พยัญชนะ 1 ตัว','บริสุทธิ์ — พยัญชนะ 2 ตัว','วิทยาศาสตร์ — พยัญชนะและสระ'],0,'รถยนต์ (ต์) เป็นพยัญชนะ 1 ตัว ถูกต้อง',null],
+                    [2,'ข้อใดจับคู่คำกับลักษณะตัวการันต์ได้ถูกต้อง?',['สายสิญจน์ — พยัญชนะ 2 ตัว','แพทย์ — พยัญชนะ 2 ตัว','ศูนย์ — พยัญชนะและสระ','เมล็ดพันธุ์ — พยัญชนะ 1 ตัว'],0,'สายสิญจน์ (จน์) เป็นพยัญชนะ 2 ตัว ถูกต้อง',null],
+                    [2,'ข้อใดจับคู่คำกับลักษณะตัวการันต์ได้ถูกต้อง?',['พันธุ์ไม้ — พยัญชนะและสระ','ภาพยนตร์ — พยัญชนะและสระ','วันอาทิตย์ — พยัญชนะ 2 ตัว','กอล์ฟ — พยัญชนะ 2 ตัว'],0,'พันธุ์ไม้ (ธุ์) เป็นพยัญชนะและสระ ถูกต้อง',null],
+                    [2,'คำใดเขียนถูกต้องทั้งสองคำ?',['สวดมนต์ เวทมนตร์','สวดมนตร์ เวทมนต์','ภาพยนต์ รถยนตร์','ประพันธุ์ สัมพันธุ์'],0,'จำให้แม่น: สวดมนต์ (ต์ 1 ตัว) / เวทมนตร์ (ตร์ 2 ตัว)',null],
+                    [2,'คำว่า "สหกรณ์" อ่านออกเสียงอย่างไร?',['สะ-หะ-กอน','สะ-กอน','สห-กอน','สะ-หะ-กอน-นะ'],0,'สหกรณ์ มี ณ การันต์ (ณ์) อ่านว่า สะ-หะ-กอน',null],
+                    [2,'คำว่า "บริบูรณ์" อ่านออกเสียงอย่างไร?',['บอ-ริ-บูน','บอ-บูน','บอ-ริ-บูน-นะ','บอ-ริ-บุน'],0,'บริบูรณ์ มี ณ การันต์ (ณ์) อ่านว่า บอ-ริ-บูน',null],
+                    [2,'คำว่า "พิทักษ์" อ่านออกเสียงอย่างไร?',['พิ-ทัก','พิ-ทัก-สะ','พิ-ทะ-กะ','พิด-ทัก'],0,'พิทักษ์ มี ษ การันต์ (ษ์) แปลว่า ดูแลรักษา คุ้มครอง',null],
+                    [2,'คำว่า "พิพัฒน์" อ่านออกเสียงอย่างไร?',['พิ-พัด','พิ-พัด-นะ','พิ-พัน','พิด-พัด'],0,'พิพัฒน์ มี น การันต์ (น์) แปลว่า เจริญรุ่งเรือง',null],
+                    [2,'ประโยคใดมีคำที่มีตัวการันต์มากที่สุด?',['วันอาทิตย์พี่ไปดูภาพยนตร์และศึกษาวิทยาศาสตร์','น้องกินขนุนและองุ่น','พ่อไปตลาดซื้อปลาทู','แมววิ่งไล่หนูในสนาม'],0,'มี 3 คำ: อาทิตย์ (ย์), ภาพยนตร์ (ตร์), วิทยาศาสตร์ (ตร์)',null]
+                ]
+            }
+        ];
+
+        // 3. แฟลชการ์ดช่วยจำ 40 คำ: [cat, wordHtml, plainWord, read, trick]
+        const FC_CATS = ['ทั้งหมด', 'อักษรนำ 1 พยางค์', 'อักษรนำ 2 พยางค์', 'การันต์ 1 ตัว', 'การันต์ 2 ตัว', 'การันต์พยัญชนะ+สระ', 'การันต์กลางคำ'];
+        const FLASHCARDS = [
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หง</span>าย','หงาย','หงาย','ห นำ ง ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หน</span>อน','หนอน','หนอน','ห นำ น ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','ผู้<span class="text-rose-600">หญ</span>ิง','ผู้หญิง','ผู้-หยิง','ห นำ ญ ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หม</span>ึก','หมึก','หมึก','ห นำ ม ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หย</span>ากไย่','หยากไย่','หยาก-ไย่','ห นำ ย และใช้ ไ ไม้มลาย'],
+            ['อักษรนำ 1 พยางค์','จิ้ง<span class="text-rose-600">หร</span>ีด','จิ้งหรีด','จิ้ง-หรีด','ห นำ ร ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หล</span>ง<span class="text-rose-600">ใหล</span>','หลงใหล','หลง-ใหล','หลงใหล ใช้ ใ ไม้ม้วน!'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">เห</span>ลว<span class="text-rose-600">ไห</span>ล','เหลวไหล','เหลว-ไหล','เหลวไหล ใช้ ไ ไม้มลาย!'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">หว</span>าน','หวาน','หวาน','ห นำ ว ออกเสียง 1 พยางค์'],
+            ['อักษรนำ 1 พยางค์','<span class="text-rose-600">อย่</span>า <span class="text-rose-600">อย</span>ู่ <span class="text-rose-600">อย่</span>าง <span class="text-rose-600">อย</span>าก','อย่า อยู่ อย่าง อยาก','อย่า อยู่ อย่าง อยาก','อ นำ ย มีแค่ 4 คำนี้เท่านั้น!'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">สน</span>าม','สนาม','สะ-หนาม','ส (สูง) นำ น (ต่ำ) ออกเสียง 2 พยางค์'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ถน</span>น','ถนน','ถะ-หนน','ถ (สูง) นำ น (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ฉล</span>าม','ฉลาม','ฉะ-หลาม','ฉ (สูง) นำ ล (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ฉม</span>วก','ฉมวก','ฉะ-หมวก','ฉ (สูง) นำ ม (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ฝร</span>ั่ง','ฝรั่ง','ฝะ-หรั่ง','ฝ (สูง) นำ ร (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">จม</span>ูก','จมูก','จะ-หมูก','จ (กลาง) นำ ม (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">จร</span>วด','จรวด','จะ-หรวด','จ (กลาง) นำ ร (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ปร</span>อท','ปรอท','ปะ-หรอด','ป (กลาง) นำ ร (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">ตล</span>าด','ตลาด','ตะ-หลาด','ต (กลาง) นำ ล (ต่ำ)'],
+            ['อักษรนำ 2 พยางค์','<span class="text-rose-600">อง</span>ุ่น','องุ่น','อะ-หงุ่น','อ (กลาง) นำ ง (ต่ำ)'],
+            ['การันต์ 1 ตัว','สัต<span class="text-rose-600">ว์</span>','สัตว์','สัด','สัตว์ป่า ใช้ ว การันต์ (ว์)'],
+            ['การันต์ 1 ตัว','ซื่อสัต<span class="text-rose-600">ย์</span>','ซื่อสัตย์','ซื่อ-สัด','ซื่อสัตย์ ใช้ ย การันต์ (ย์)'],
+            ['การันต์ 1 ตัว','โทรทัศ<span class="text-rose-600">น์</span>','โทรทัศน์','โท-ระ-ทัด','อ่านว่า โท-ระ-ทัด (ไม่ใช่ โท-ทัด)'],
+            ['การันต์ 1 ตัว','โทรศัพ<span class="text-rose-600">ท์</span>','โทรศัพท์','โท-ระ-สับ','มี ท การันต์ (ท์)'],
+            ['การันต์ 1 ตัว','ประพัน<span class="text-rose-600">ธ์</span>','ประพันธ์','ประ-พัน','แต่งเรื่อง ใช้ ธ์ ไม่มีสระอุ'],
+            ['การันต์ 1 ตัว','สวดมน<span class="text-rose-600">ต์</span>','สวดมนต์','สวด-มน','สวดมนต์ ใช้ ต์ 1 ตัว'],
+            ['การันต์ 1 ตัว','สุขสัน<span class="text-rose-600">ต์</span>','สุขสันต์','สุก-สัน','สุขสันต์วันเกิด ใช้ สันต์'],
+            ['การันต์ 1 ตัว','พิสูจ<span class="text-rose-600">น์</span>','พิสูจน์','พิ-สูด','แปลว่า ทดลองให้เห็นจริง'],
+            ['การันต์ 2 ตัว','ภาพยน<span class="text-rose-600">ตร์</span>','ภาพยนตร์','พาบ-พะ-ยน','ภาพยนตร์ ใช้ ตร์ 2 ตัว (ไม่ใช่ ภาพยนต์)'],
+            ['การันต์ 2 ตัว','เวทมน<span class="text-rose-600">ตร์</span>','เวทมนตร์','เวด-มน','เวทมนตร์ ใช้ ตร์ 2 ตัว'],
+            ['การันต์ 2 ตัว','ดวงจัน<span class="text-rose-600">ทร์</span>','ดวงจันทร์','ดวง-จัน','มี ทร์ เป็นตัวการันต์ 2 ตัว'],
+            ['การันต์ 2 ตัว','รัตนโกสิน<span class="text-rose-600">ทร์</span>','รัตนโกสินทร์','รัด-ตะ-นะ-โก-สิน','ใช้ ทร์ 2 ตัวเหมือน พระอินทร์'],
+            ['การันต์ 2 ตัว','สัญลักษ<span class="text-rose-600">ณ์</span>','สัญลักษณ์','สัน-ยะ-ลัก','มี ษณ์ เป็นตัวการันต์ 2 ตัว'],
+            ['การันต์ 2 ตัว','วิทยาศาส<span class="text-rose-600">ตร์</span>','วิทยาศาสตร์','วิด-ทะ-ยา-สาด','คำว่า -ศาสตร์ ลงท้ายด้วย ตร์ เสมอ'],
+            ['การันต์พยัญชนะ+สระ','บริสุท<span class="text-rose-600">ธิ์</span>','บริสุทธิ์','บอ-ริ-สุด','มี ธิ์ (พยัญชนะ+สระ)'],
+            ['การันต์พยัญชนะ+สระ','เมล็ดพัน<span class="text-rose-600">ธุ์</span>','เมล็ดพันธุ์','มะ-เล็ด-พัน','พืช/สัตว์/เชื้อสาย ใช้ ธุ์ มีสระอุ'],
+            ['การันต์พยัญชนะ+สระ','ศัก<span class="text-rose-600">ดิ์</span>ศรี','ศักดิ์ศรี','สัก-สี','มี ดิ์ (พยัญชนะ+สระ)'],
+            ['การันต์พยัญชนะ+สระ','รามเกียร<span class="text-rose-600">ติ์</span>','รามเกียรติ์','ราม-มะ-เกียน','มี ติ์ (พยัญชนะ+สระ)'],
+            ['การันต์กลางคำ','กอ<span class="text-rose-600">ล์</span>ฟ / ชอ<span class="text-rose-600">ล์</span>ก','กอล์ฟ ชอล์ก','ก๊อบ ช็อก','ตัวการันต์อยู่กลางคำ (คำต่างประเทศ)'],
+            ['การันต์กลางคำ','คอนเสิ<span class="text-rose-600">ร์</span>ต','คอนเสิร์ต','คอน-เสิด','มี ร์ อยู่กลางคำ']
+        ];
+
+        // 4. สถานะและ localStorage
+        const STORAGE_KEY = 'thai_p2_quiz_10sets_v3';
+        let store = { scores: {}, knownCards: [], mistakes: [] };
+        let app = {
+            mode: 'practice', shuffle: false, sound: true,
+            setIdx: 0, isMistakeMode: false, isRetryWrong: false,
+            qIdx: 0, score: 0, qs: [], answers: [], answered: [],
+            lastWrong: [], reviewFilter: 'all',
+            fcCat: 'ทั้งหมด', fcList: FLASHCARDS, fcIdx: 0, fcFlipped: false
+        };
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    store = { scores: p.scores || {}, knownCards: p.knownCards || [], mistakes: p.mistakes || [] };
+                }
+            } catch (e) {}
+        }
+        function saveStore() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+        }
+
+        // 5. เสียงเอฟเฟกต์ & อ่านออกเสียง (Web Speech API)
+        let actx = null;
+        function playSfx(type) {
+            if (!app.sound) return;
+            try {
+                if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                if (actx.state === 'suspended') actx.resume();
+                const now = actx.currentTime;
+                const playTone = (f, t, d, wave='triangle', vol=0.14) => {
+                    const o = actx.createOscillator(), g = actx.createGain();
+                    o.type = wave; o.frequency.setValueAtTime(f, now + t);
+                    g.gain.setValueAtTime(vol, now + t); g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+                    o.connect(g); g.connect(actx.destination); o.start(now + t); o.stop(now + t + d);
+                };
+                if (type === 'click') playTone(500, 0, 0.06, 'sine', 0.08);
+                else if (type === 'ok') { playTone(523, 0, 0.14); playTone(659, 0.08, 0.14); playTone(784, 0.16, 0.2); }
+                else if (type === 'no') playTone(220, 0, 0.22, 'sine', 0.14);
+                else if (type === 'win') { [523,659,784,1046].forEach((f,i)=>playTone(f, i*0.1, 0.3)); }
+            } catch (e) {}
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            const b1 = document.getElementById('btn-speak-passage-text');
+            const b2 = document.getElementById('btn-speak-q-text');
+            if (b1) b1.textContent = 'ฟังเสียงอ่านเนื้อเรื่อง';
+            if (b2) b2.textContent = 'ฟังเสียงอ่านโจทย์';
+        }
+        function speakText(text, btnId, defaultLabel) {
+            if (!('speechSynthesis' in window)) return;
+            if (window.speechSynthesis.speaking) { stopSpeech(); return; }
+            stopSpeech();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'th-TH'; u.rate = 0.92; u.pitch = 1.04;
+            const el = document.getElementById(btnId);
+            u.onstart = () => { if (el) el.textContent = '⏹️ หยุดเสียง'; };
+            u.onend = u.onerror = () => { if (el) el.textContent = defaultLabel; };
+            window.speechSynthesis.speak(u);
+        }
+        function speakPassage() {
+            const q = app.qs[app.qIdx];
+            if (q && q.passageKey && PASSAGES[q.passageKey]) {
+                const p = PASSAGES[q.passageKey];
+                speakText(`${p.title} ... ${p.text}`, 'btn-speak-passage-text', 'ฟังเสียงอ่านเนื้อเรื่อง');
+            }
+        }
+        function speakQuestion() {
+            const q = app.qs[app.qIdx];
+            if (!q) return;
+            const sp = ['กอ ไก่', 'ขอ ไข่', 'คอ ควาย', 'งอ งู'];
+            const txt = `ข้อที่ ${app.qIdx + 1} ... ${q.q} ... ` + q.options.map((o, i) => `${sp[i]} ${o.text}`).join(' ... ');
+            speakText(txt, 'btn-speak-q-text', 'ฟังเสียงอ่านโจทย์');
+        }
+
+        // 6. หน้าแรก (Home)
+        function setMode(m) { playSfx('click'); app.mode = m; updateModeUI(); }
+        function updateModeUI() {
+            const bp = document.getElementById('btn-mode-practice'), be = document.getElementById('btn-mode-exam');
+            bp.className = app.mode === 'practice'
+                ? 'p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5 bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm'
+                : 'p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5 bg-white border-slate-200 text-slate-500';
+            be.className = app.mode === 'exam'
+                ? 'p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5 bg-sky-50 border-sky-400 text-sky-800 shadow-sm'
+                : 'p-3 rounded-2xl border-2 text-left transition flex flex-col gap-0.5 bg-white border-slate-200 text-slate-500';
+        }
+        function toggleSetting(k) {
+            if (k === 'shuffle') app.shuffle = document.getElementById('toggle-shuffle').checked;
+            if (k === 'sound') app.sound = document.getElementById('toggle-sound').checked;
+            playSfx('click');
+        }
+        function getStars(sc, tot=20) { const p = (sc/tot)*100; return p >= 80 ? 3 : p >= 50 ? 2 : 1; }
+        function starsHtml(sc, tot=20) {
+            if (sc === undefined) return '<span class="text-slate-300 text-lg">☆☆☆</span>';
+            const n = getStars(sc, tot);
+            return `<span class="text-amber-400 text-lg">${'★'.repeat(n)}</span><span class="text-slate-300 text-lg">${'☆'.repeat(3-n)}</span>`;
+        }
+
+        function renderHome() {
+            const grid = document.getElementById('sets-grid');
+            grid.innerHTML = '';
+            let done = 0, totScore = 0, totStars = 0;
+
+            SETS.forEach((s, idx) => {
+                const best = store.scores[s.id];
+                const played = best !== undefined;
+                if (played) { done++; totScore += best; totStars += getStars(best, 20); }
+                const pct = played ? Math.round((best / 20) * 100) : 0;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-5 shadow-md hover:shadow-xl border-2 border-slate-100 transition transform hover:-translate-y-1 flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${s.color} text-white text-3xl flex items-center justify-center shadow-md shrink-0">${s.icon}</div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg leading-snug">${s.title}</h3>
+                            <div class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-heading font-medium px-2.5 py-0.5 rounded-lg mt-1.5">
+                                <span>📖</span> ${s.passageLabel}
+                            </div>
+                            <div class="text-xs text-slate-500 mt-1.5">
+                                20 ข้อ • สูงสุด: <strong class="${played ? 'text-emerald-600' : 'text-slate-400'}">${played ? best + '/20' : 'ยังไม่เคยทำ'}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div class="bg-gradient-to-r ${s.color} h-2 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div>${starsHtml(best, 20)}</div>
+                        <button onclick="startSet(${idx})" class="bg-gradient-to-r ${s.color} text-white font-heading font-semibold px-5 py-2 rounded-xl shadow hover:opacity-95 active:scale-95 transition text-sm">
+                            เริ่มทำข้อสอบ ▶
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('home-done-sets').textContent = done;
+            document.getElementById('home-total-score').textContent = totScore;
+            document.getElementById('home-total-stars').textContent = totStars;
+            document.getElementById('home-progress-bar').style.width = `${(totScore / 200) * 100}%`;
+            document.getElementById('home-mistake-badge').textContent = store.mistakes.length;
+        }
+
+        function switchView(id) {
+            stopSpeech();
+            ['view-home', 'view-quiz', 'view-result'].forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function showHome() { playSfx('click'); renderHome(); switchView('view-home'); }
+
+        // 7. การเตรียมข้อสอบ & หน้าทำข้อสอบ
+        function unpackQ(arr, uid) {
+            const opts = arr[2].map((t, i) => ({ text: t, isCorrect: i === arr[3] }));
+            if (app.shuffle) {
+                for (let i = opts.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [opts[i], opts[j]] = [opts[j], opts[i]];
+                }
+            }
+            return { uid, cat: arr[0], q: arr[1], options: opts, trick: arr[4], passageKey: arr[5] && arr[5] !== 'null' ? arr[5] : null, raw: arr };
+        }
+
+        function startSet(idx, customQs = null, mistakeMode = false) {
+            playSfx('click');
+            app.setIdx = idx;
+            app.isMistakeMode = mistakeMode;
+            app.isRetryWrong = customQs !== null && !mistakeMode;
+            app.qIdx = 0; app.score = 0;
+
+            if (customQs) {
+                app.qs = customQs;
+            } else {
+                const s = SETS[idx];
+                app.qs = s.qs.map((arr, qi) => unpackQ(arr, `${s.id}-${qi}`));
+            }
+            app.answers = new Array(app.qs.length).fill(undefined);
+            app.answered = new Array(app.qs.length).fill(false);
+
+            document.getElementById('quiz-title').textContent = mistakeMode
+                ? `🎯 สมุดซ้อมคำที่เคยตอบผิด (${app.qs.length} ข้อ)`
+                : app.isRetryWrong ? `🎯 ฝึกทำข้อที่ผิด (${SETS[idx].title})` : SETS[idx].title;
+            document.getElementById('quiz-mode-label').textContent = app.mode === 'practice'
+                ? '🌱 โหมดฝึกทำ (เฉลย+ทริคทันที)' : '📝 โหมดจำลองสอบจริง (ตรวจเมื่อส่งคำตอบ)';
+
+            const scorePill = document.getElementById('quiz-score-pill');
+            const navPanel = document.getElementById('exam-nav-panel');
+            if (app.mode === 'practice') {
+                scorePill.classList.remove('hidden'); navPanel.classList.add('hidden');
+                document.getElementById('quiz-live-score').textContent = '0';
+            } else {
+                scorePill.classList.add('hidden'); navPanel.classList.remove('hidden');
+                document.getElementById('exam-tot-count').textContent = app.qs.length;
+            }
+
+            switchView('view-quiz');
+            renderQuestion();
+        }
+
+        function startMistakeBank() {
+            if (!store.mistakes.length) {
+                playSfx('ok');
+                const btn = document.getElementById('home-mistake-badge');
+                btn.textContent = '0 (เก่งมาก!)';
+                setTimeout(() => { btn.textContent = '0'; }, 1500);
+                return;
+            }
+            const qs = store.mistakes.map(m => unpackQ(m.raw, m.uid));
+            startSet(0, qs, true);
+        }
+
+        function renderExamNav() {
+            const grid = document.getElementById('exam-nav-grid');
+            grid.innerHTML = '';
+            let cnt = 0;
+            app.qs.forEach((_, i) => {
+                const ans = app.answers[i] !== undefined;
+                if (ans) cnt++;
+                const b = document.createElement('button');
+                b.textContent = i + 1;
+                b.onclick = () => { playSfx('click'); app.qIdx = i; renderQuestion(); };
+                b.className = `h-8 sm:h-9 rounded-xl font-heading font-bold text-xs sm:text-sm transition ${i === app.qIdx ? 'ring-2 ring-sky-500 ring-offset-1 ' : ''}${ans ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+                grid.appendChild(b);
+            });
+            document.getElementById('exam-ans-count').textContent = cnt;
+        }
+
+        function renderQuestion() {
+            stopSpeech();
+            const i = app.qIdx, tot = app.qs.length, q = app.qs[i];
+            document.getElementById('quiz-counter').textContent = `ข้อที่ ${i + 1} / ${tot}`;
+            document.getElementById('q-num-badge').textContent = `ข้อที่ ${i + 1}`;
+            document.getElementById('quiz-progress').style.width = `${((i + 1) / tot) * 100}%`;
+
+            const cb = document.getElementById('q-cat-badge');
+            cb.textContent = CATS[q.cat];
+            cb.className = `font-heading font-medium px-3 py-1 rounded-xl text-xs sm:text-sm ${CAT_BADGES[q.cat]}`;
+
+            // กล่องเนื้อเรื่องสำหรับอ่าน (Reading Passage Box)
+            const pBox = document.getElementById('passage-box');
+            if (q.passageKey && PASSAGES[q.passageKey]) {
+                pBox.classList.remove('hidden');
+                document.getElementById('passage-title').textContent = PASSAGES[q.passageKey].title;
+                document.getElementById('passage-body').textContent = PASSAGES[q.passageKey].text;
+            } else {
+                pBox.classList.add('hidden');
+            }
+
+            document.getElementById('q-text').textContent = q.q;
+            if (app.mode === 'exam') renderExamNav();
+
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+            const chosen = app.answers[i];
+            const locked = app.mode === 'practice' && app.answered[i];
+
+            q.options.forEach((o, oi) => {
+                const b = document.createElement('button');
+                b.onclick = () => pickOption(oi);
+                let cls = 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition flex items-center gap-3.5 ';
+                let icon = '';
+                if (locked) {
+                    b.disabled = true;
+                    if (o.isCorrect) { cls += 'border-emerald-500 bg-emerald-50'; icon = '✅'; }
+                    else if (oi === chosen) { cls += 'border-rose-400 bg-rose-50'; icon = '❌'; }
+                    else cls += 'border-slate-100 bg-slate-50 opacity-60';
+                } else if (app.mode === 'exam' && oi === chosen) {
+                    cls += 'border-sky-500 bg-sky-50 shadow-sm'; icon = '🔵';
+                } else {
+                    cls += 'border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300';
+                }
+                b.className = cls;
+                b.innerHTML = `<span class="w-10 h-10 rounded-xl ${OPT_COLORS[oi]} font-heading font-bold flex items-center justify-center shrink-0">${LABELS[oi]}</span><span class="text-base sm:text-lg font-medium flex-1">${o.text}</span><span class="text-xl">${icon}</span>`;
+                box.appendChild(b);
+            });
+
+            const tBox = document.getElementById('trick-box');
+            if (locked) {
+                const ok = q.options[chosen].isCorrect;
+                tBox.className = `mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-pop ${ok ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}`;
+                document.getElementById('trick-header').innerHTML = ok
+                    ? '<span class="text-emerald-700">🎉 ถูกต้อง! เก่งมากเลย</span>'
+                    : '<span class="text-rose-700">💡 ยังไม่ถูกนะ มาดูทริคจำกัน</span>';
+                document.getElementById('trick-text').textContent = q.trick;
+            } else {
+                tBox.classList.add('hidden');
+            }
+
+            const bp = document.getElementById('btn-prev'), bn = document.getElementById('btn-next'), bs = document.getElementById('btn-submit');
+            const isLast = i === tot - 1;
+            if (app.mode === 'practice') {
+                bp.classList.add('hidden'); bs.classList.add('hidden');
+                if (locked) { bn.classList.remove('hidden'); document.getElementById('btn-next-label').textContent = isLast ? 'ดูผลคะแนน' : 'ข้อถัดไป'; }
+                else bn.classList.add('hidden');
+            } else {
+                bp.classList.toggle('hidden', i === 0);
+                bn.classList.toggle('hidden', isLast);
+                bs.classList.toggle('hidden', !isLast);
+                document.getElementById('btn-next-label').textContent = 'ข้อถัดไป';
+            }
+        }
+
+        function pickOption(oi) {
+            const i = app.qIdx, q = app.qs[i];
+            if (app.mode === 'practice') {
+                if (app.answered[i]) return;
+                app.answered[i] = true; app.answers[i] = oi;
+                if (q.options[oi].isCorrect) { app.score++; document.getElementById('quiz-live-score').textContent = app.score; playSfx('ok'); }
+                else playSfx('no');
+                renderQuestion();
+            } else {
+                playSfx('click'); app.answers[i] = oi; renderQuestion();
+            }
+        }
+        function prevQ() { if (app.qIdx > 0) { playSfx('click'); app.qIdx--; renderQuestion(); } }
+        function nextQ() { playSfx('click'); if (app.qIdx < app.qs.length - 1) { app.qIdx++; renderQuestion(); } else finishQuiz(); }
+        function openSubmitModal() {
+            playSfx('click');
+            const un = app.answers.filter(a => a === undefined).length;
+            document.getElementById('submit-msg').innerHTML = un > 0
+                ? `ยังมีข้อที่ไม่ได้ตอบอีก <strong class="text-rose-600">${un} ข้อ</strong> ต้องการส่งคำตอบเลยหรือไม่?`
+                : 'หนูตอบครบทุกข้อแล้ว! ต้องการส่งคำตอบเพื่อตรวจคะแนนเลยหรือไม่?';
+            document.getElementById('modal-submit').classList.remove('hidden');
+        }
+        function closeSubmitModal() { playSfx('click'); document.getElementById('modal-submit').classList.add('hidden'); }
+        function confirmSubmit() { document.getElementById('modal-submit').classList.add('hidden'); finishQuiz(); }
+
+        // 8. หน้าสรุปผลคะแนน & อัปเดตสมุดคำที่เคยผิด
+        function finishQuiz() {
+            let sc = 0;
+            const catStat = [{c:0,t:0},{c:0,t:0},{c:0,t:0}];
+            const wrong = [];
+
+            app.qs.forEach((q, i) => {
+                catStat[q.cat].t++;
+                const ch = app.answers[i];
+                const ok = ch !== undefined && q.options[ch].isCorrect;
+                if (ok) {
+                    sc++; catStat[q.cat].c++;
+                    // ถ้าเคยอยู่ในสมุดคำผิด ให้ตัดออกอัตโนมัติ!
+                    store.mistakes = store.mistakes.filter(m => m.uid !== q.uid);
+                } else {
+                    wrong.push(q);
+                    if (!store.mistakes.some(m => m.uid === q.uid)) {
+                        store.mistakes.push({ uid: q.uid, raw: q.raw });
+                    }
+                }
+            });
+
+            if (!app.isMistakeMode && !app.isRetryWrong) {
+                const sid = SETS[app.setIdx].id;
+                if (store.scores[sid] === undefined || sc > store.scores[sid]) store.scores[sid] = sc;
+            }
+            saveStore();
+
+            app.score = sc; app.lastWrong = wrong;
+            const tot = app.qs.length, pct = Math.round((sc / tot) * 100), st = getStars(sc, tot);
+
+            document.getElementById('res-set-name').textContent = app.isMistakeMode
+                ? '🎯 สมุดซ้อมคำที่เคยตอบผิด' : app.isRetryWrong ? `🎯 ฝึกทำข้อที่ผิด (${SETS[app.setIdx].title})` : SETS[app.setIdx].title;
+            document.getElementById('res-score').textContent = sc;
+            document.getElementById('res-total').textContent = tot;
+            document.getElementById('res-pct').textContent = `${pct}%`;
+            document.getElementById('res-stars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+
+            if (pct >= 75) { document.getElementById('res-msg').textContent = 'ยอดเยี่ยมมากคนเก่ง! หนูจำอักษรนำและตัวการันต์ได้แม่นยำแล้ว 🎉'; playSfx('win'); launchConfetti(); }
+            else if (pct >= 50) { document.getElementById('res-msg').textContent = 'ทำได้ดีเลย! ลองฝึกซ้อมข้อที่ผิดอีกนิด รับรองได้เต็มแน่นอน ✌️'; playSfx('ok'); }
+            else { document.getElementById('res-msg').textContent = 'ไม่เป็นไรนะ! ลองเปิดชีทสรุปและแฟลชการ์ดทบทวนแล้วมาลองใหม่ สู้ ๆ 💪'; }
+
+            const brw = document.getElementById('btn-retry-wrong');
+            if (wrong.length > 0) { brw.classList.remove('hidden'); document.getElementById('res-wrong-cnt').textContent = wrong.length; }
+            else brw.classList.add('hidden');
+            document.getElementById('btn-next-set').classList.toggle('hidden', app.isMistakeMode || app.setIdx >= SETS.length - 1);
+
+            const bd = document.getElementById('res-breakdown');
+            bd.innerHTML = '';
+            const bColors = ['from-sky-400 to-blue-500', 'from-purple-400 to-indigo-500', 'from-rose-400 to-pink-500'];
+            catStat.forEach((cs, ci) => {
+                if (cs.t === 0) return;
+                const p = Math.round((cs.c / cs.t) * 100);
+                bd.innerHTML += `<div><div class="flex justify-between text-sm font-heading mb-1"><span class="font-semibold">${CATS[ci]}</span><span class="font-bold">${cs.c}/${cs.t} ข้อ (${p}%)</span></div><div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden"><div class="bg-gradient-to-r ${bColors[ci]} h-3 rounded-full" style="width:${p}%"></div></div></div>`;
+            });
+
+            app.reviewFilter = 'all';
+            renderReview();
+            switchView('view-result');
+        }
+
+        function setReviewFilter(f) { playSfx('click'); app.reviewFilter = f; renderReview(); }
+        function renderReview() {
+            document.getElementById('flt-all').className = app.reviewFilter === 'all' ? 'px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-sky-500 text-white' : 'px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-slate-100 text-slate-600';
+            document.getElementById('flt-wrong').className = app.reviewFilter === 'wrong' ? 'px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-rose-500 text-white' : 'px-3.5 py-1.5 rounded-xl text-sm font-heading font-semibold bg-slate-100 text-slate-600';
+
+            const list = document.getElementById('res-review-list');
+            list.innerHTML = '';
+            let shown = 0;
+
+            app.qs.forEach((q, i) => {
+                const ch = app.answers[i], ci = q.options.findIndex(o => o.isCorrect), ok = ch === ci;
+                if (app.reviewFilter === 'wrong' && ok) return;
+                shown++;
+                const pHtml = q.passageKey && PASSAGES[q.passageKey]
+                    ? `<div class="mb-3 bg-amber-50 border-l-4 border-orange-400 rounded-xl p-3 text-sm"><div class="font-heading font-bold text-amber-900 mb-1">📖 ${PASSAGES[q.passageKey].title}</div><div class="text-slate-700 whitespace-pre-line">${PASSAGES[q.passageKey].text}</div></div>`
+                    : '';
+                list.innerHTML += `
+                    <div class="p-4 sm:p-5 rounded-2xl border-2 ${ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                        ${pHtml}
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <div>
+                                <span class="inline-block text-xs font-heading px-2 py-0.5 rounded-lg mb-1 ${CAT_BADGES[q.cat]}">${CATS[q.cat]}</span>
+                                <h4 class="font-heading font-bold text-slate-800 text-base">ข้อที่ ${i+1}. ${q.q}</h4>
+                            </div>
+                            <span class="shrink-0 text-xs font-heading font-bold px-2.5 py-1 rounded-xl ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${ok ? '✅ ถูก' : '❌ ผิด'}</span>
+                        </div>
+                        <p class="text-sm ${ok ? 'text-emerald-700' : 'text-rose-600'} font-semibold">คำตอบของหนู: ${ch !== undefined ? LABELS[ch] + ' ' + q.options[ch].text : 'ไม่ได้ตอบ'}</p>
+                        ${!ok ? `<p class="text-sm text-emerald-700 font-semibold mt-0.5">คำตอบที่ถูก: ${LABELS[ci]} ${q.options[ci].text}</p>` : ''}
+                        <div class="bg-white/90 p-2.5 rounded-xl border border-amber-200 text-slate-700 text-sm mt-2"><strong class="text-amber-800">💡 ทริคจำแม่น:</strong> ${q.trick}</div>
+                    </div>
+                `;
+            });
+            if (!shown) list.innerHTML = '<div class="text-center py-6 text-emerald-600 font-heading font-bold text-lg">🎉 เยี่ยมมาก! ไม่มีข้อที่ตอบผิดเลย</div>';
+        }
+
+        function retryWrong() { if (app.lastWrong.length) startSet(app.setIdx, app.lastWrong, false); }
+        function retrySet() { startSet(app.setIdx); }
+        function nextSet() { if (app.setIdx < SETS.length - 1) startSet(app.setIdx + 1); }
+
+        // 9. ชีทสรุปสูตรจำ (Study Modal)
+        function populateStudyPassages() {
+            const el = document.getElementById('st-1');
+            el.innerHTML = Object.values(PASSAGES).map(p => `
+                <div class="bg-amber-50/80 border-l-4 border-orange-400 rounded-2xl p-4">
+                    <h4 class="font-heading font-bold text-amber-900 mb-1">📖 ${p.title}</h4>
+                    <div class="text-slate-700 whitespace-pre-line leading-relaxed">${p.text}</div>
+                </div>
+            `).join('');
+        }
+        function switchStudyTab(id) {
+            playSfx('click');
+            document.querySelectorAll('.st-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.st-btn').forEach(b => b.className = 'st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold bg-white text-slate-600 border border-amber-200');
+            document.getElementById('btn-' + id).className = 'st-btn px-3 py-1.5 rounded-xl text-sm font-heading font-semibold bg-amber-500 text-white shadow-sm';
+        }
+        function openStudyModal() { playSfx('click'); document.getElementById('modal-study').classList.remove('hidden'); switchStudyTab('st-1'); }
+        function closeStudyModal() { playSfx('click'); document.getElementById('modal-study').classList.add('hidden'); }
+
+        // 10. แฟลชการ์ด 3D (40 คำ)
+        function renderFcFilters() {
+            const box = document.getElementById('fc-filters');
+            box.innerHTML = FC_CATS.map(c => `<button onclick="setFcCat('${c}')" class="px-2.5 py-1 rounded-xl text-xs font-heading font-semibold transition ${app.fcCat === c ? 'bg-purple-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-purple-50'}">${c}</button>`).join('');
+        }
+        function setFcCat(c) {
+            playSfx('click'); app.fcCat = c;
+            app.fcList = c === 'ทั้งหมด' ? FLASHCARDS : FLASHCARDS.filter(f => f[0] === c);
+            app.fcIdx = 0; app.fcFlipped = false;
+            renderFcFilters(); renderFlashcard();
+        }
+        function renderFlashcard() {
+            const card = app.fcList[app.fcIdx];
+            if (!card) return;
+            document.getElementById('fc-inner').classList.toggle('flipped', app.fcFlipped);
+            document.getElementById('fc-counter').textContent = `ใบที่ ${app.fcIdx + 1} / ${app.fcList.length}`;
+            document.getElementById('fc-known-count').textContent = store.knownCards.length;
+            document.getElementById('fc-cat-badge').textContent = card[0];
+            document.getElementById('fc-front-word').innerHTML = card[1];
+            document.getElementById('fc-back-word').innerHTML = card[1];
+            document.getElementById('fc-back-read').textContent = card[3];
+            document.getElementById('fc-back-trick').textContent = card[4];
+
+            const isKnown = store.knownCards.includes(card[2]);
+            const bk = document.getElementById('fc-btn-known');
+            bk.className = isKnown ? 'bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl shadow' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-4 py-2.5 rounded-xl';
+            bk.textContent = isKnown ? '🌟 จำได้แล้ว!' : '✅ จำได้แล้ว';
+        }
+        function flipCard() { playSfx('click'); app.fcFlipped = !app.fcFlipped; document.getElementById('fc-inner').classList.toggle('flipped', app.fcFlipped); }
+        function prevCard() { playSfx('click'); app.fcFlipped = false; app.fcIdx = (app.fcIdx - 1 + app.fcList.length) % app.fcList.length; renderFlashcard(); }
+        function nextCard() { playSfx('click'); app.fcFlipped = false; app.fcIdx = (app.fcIdx + 1) % app.fcList.length; renderFlashcard(); }
+        function toggleKnownCard() {
+            playSfx('ok');
+            const w = app.fcList[app.fcIdx][2];
+            if (store.knownCards.includes(w)) store.knownCards = store.knownCards.filter(x => x !== w);
+            else store.knownCards.push(w);
+            saveStore(); renderFlashcard();
+        }
+        function speakFlashcard() {
+            const c = app.fcList[app.fcIdx];
+            if (c && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(`${c[2]} ... อ่านว่า ${c[3]}`);
+                u.lang = 'th-TH'; u.rate = 0.9; window.speechSynthesis.speak(u);
+            }
+        }
+        function openFlashcardModal() { playSfx('click'); document.getElementById('modal-flashcard').classList.remove('hidden'); renderFcFilters(); renderFlashcard(); }
+        function closeFlashcardModal() { playSfx('click'); stopSpeech(); document.getElementById('modal-flashcard').classList.add('hidden'); }
+
+        // 11. รีเซ็ตสถิติ & พลุฉลอง
+        function openResetModal() { playSfx('click'); document.getElementById('modal-reset').classList.remove('hidden'); }
+        function closeResetModal() { playSfx('click'); document.getElementById('modal-reset').classList.add('hidden'); }
+        function confirmReset() { playSfx('click'); localStorage.removeItem(STORAGE_KEY); store = { scores: {}, knownCards: [], mistakes: [] }; closeResetModal(); renderHome(); }
+
+        function launchConfetti() {
+            const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            const cols = ['#f43f5e','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#ec4899'];
+            const ps = Array.from({length:90}, ()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*10+5,h:Math.random()*6+4,col:cols[Math.floor(Math.random()*cols.length)],vy:Math.random()*3+2.5,vx:Math.random()*2-1,r:Math.random()*360,vr:Math.random()*6-3}));
+            let f = 0;
+            (function loop(){
+                ctx.clearRect(0,0,c.width,c.height);
+                ps.forEach(p=>{ p.y+=p.vy; p.x+=p.vx; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180); ctx.fillStyle=p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+                if (++f < 150) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+            })();
+        }
+
+        window.onload = function () {
+            loadStore();
+            populateStudyPassages();
+            updateModeUI();
+            renderHome();
+        };
+    </script>
+</body>
+</html>
